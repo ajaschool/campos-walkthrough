@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Camp OS — 스태프(메딕) 모바일</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+/* ── Design Tokens ── */
+:root {
+  --bg-light: #f5f5f7;
+  --bg-card:  #ffffff;
+  --fg:       #1d1d1f;
+  --fg-2:     rgba(0,0,0,0.8);
+  --fg-3:     rgba(0,0,0,0.48);
+  --accent:       #0071e3;
+  --accent-hover: #0077ed;
+  --accent-soft:  rgba(0,113,227,0.08);
+  --success:      #00844f;
+  --success-soft: rgba(0,132,79,0.08);
+  --warning:      #b25e00;
+  --warning-soft: rgba(178,94,0,0.08);
+  --danger:       #bf2020;
+  --danger-soft:  rgba(191,32,32,0.08);
+  --line:   rgba(0,0,0,0.08);
+  --line-2: rgba(0,0,0,0.12);
+  --fill-1: rgba(0,0,0,0.03);
+  --fill-2: rgba(0,0,0,0.06);
+  --r-sm: 8px; --r: 12px; --r-lg: 18px; --r-pill: 980px;
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.03);
+  --shadow-2: 0 8px 24px rgba(0,0,0,0.06), 0 2px 6px rgba(0,0,0,0.04);
+  --ease: cubic-bezier(0.28,0.11,0.32,1);
+  --font: 'Pretendard Variable', Pretendard, -apple-system, system-ui, sans-serif;
+  --ls-title: -0.025em; --ls-body: -0.014em; --ls-caption: -0.01em;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  color: var(--fg);
+  background: #1a1a1a;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 20px 80px;
+  gap: 32px;
+}
+
+/* ── Phone Frame ── */
+.phone-wrap {
+  width: 390px;
+  min-height: calc(100vh - 24px);
+  background: var(--bg-light);
+  border-radius: 50px;
+  box-shadow: 0 0 0 10px #2a2a2a, 0 0 0 12px #3a3a3c, 0 40px 100px rgba(0,0,0,0.6);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.status-bar {
+  background: #000;
+  padding: 0 28px;
+  height: 54px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 10px;
+  flex-shrink: 0;
+  position: relative;
+}
+.dynamic-island {
+  position: absolute;
+  top: 10px; left: 50%;
+  transform: translateX(-50%);
+  width: 126px; height: 34px;
+  background: #000;
+  border-radius: 20px;
+  border: 2px solid #1a1a1a;
+}
+.status-time { font-size: 15px; font-weight: 600; color: #fff; }
+.status-icons { display: flex; gap: 5px; align-items: center; }
+
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg-light);
+}
+
+.topnav {
+  background: rgba(245,245,247,0.88);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-height: 50px;
+}
+.topnav-back {
+  min-width: 36px; height: 36px;
+  display: flex; align-items: center; gap: 3px;
+  border: none; background: transparent; cursor: pointer;
+  color: var(--accent); font-size: 16px; font-weight: 400;
+  font-family: var(--font);
+  padding: 0 8px; border-radius: 8px; white-space: nowrap;
+}
+.topnav-back:active { background: var(--accent-soft); }
+.topnav-title {
+  flex: 1; text-align: center;
+  font-size: 17px; font-weight: 600;
+  letter-spacing: var(--ls-title);
+}
+.topnav-right { min-width: 60px; display: flex; justify-content: flex-end; }
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.content::-webkit-scrollbar { display: none; }
+.content { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── Login ── */
+.login-wrap {
+  flex: 1; display: flex; flex-direction: column;
+  padding: 36px 24px 32px;
+}
+.login-logo {
+  width: 48px; height: 48px;
+  background: #1d6236; border-radius: 12px;
+  display: grid; place-items: center;
+  color: #fff; font-size: 20px; font-weight: 700;
+  margin-bottom: 28px;
+}
+.login-title {
+  font-size: 26px; font-weight: 700;
+  letter-spacing: var(--ls-title);
+  line-height: 1.2; margin-bottom: 8px;
+}
+.login-sub {
+  font-size: 14px; color: var(--fg-3);
+  line-height: 1.5; margin-bottom: 36px;
+  letter-spacing: var(--ls-body);
+}
+.phone-field-wrap {
+  display: flex; align-items: center;
+  border: 1.5px solid var(--line-2); border-radius: var(--r);
+  background: var(--bg-card); overflow: hidden;
+  transition: border-color 120ms var(--ease);
+  margin-bottom: 5px;
+}
+.phone-field-wrap:focus-within { border-color: var(--accent); }
+.phone-field-wrap.err { border-color: var(--danger); }
+.phone-prefix {
+  padding: 0 0 0 16px;
+  font-size: 17px; font-weight: 500; color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; flex-shrink: 0; letter-spacing: 0.04em;
+}
+.phone-suffix-input {
+  flex: 1; padding: 14px 16px 14px 6px;
+  border: none; outline: none;
+  font-size: 17px; font-family: var(--font);
+  color: var(--fg); background: transparent;
+  font-variant-numeric: tabular-nums; letter-spacing: 0.04em;
+  min-width: 0;
+}
+.input-label {
+  font-size: 12px; font-weight: 500;
+  color: var(--fg-2); margin-bottom: 6px;
+  letter-spacing: var(--ls-caption);
+}
+.input-field {
+  width: 100%; padding: 14px 16px;
+  border: 1.5px solid var(--line-2);
+  border-radius: var(--r);
+  font-size: 17px; font-family: var(--font);
+  color: var(--fg); background: var(--bg-card);
+  outline: none; letter-spacing: var(--ls-body);
+  transition: border-color 120ms var(--ease);
+}
+.input-field:focus { border-color: var(--accent); }
+.input-group { display: flex; flex-direction: column; margin-bottom: 18px; }
+.btn-primary {
+  width: 100%; padding: 15px;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: var(--r);
+  font-size: 17px; font-weight: 600; font-family: var(--font);
+  cursor: pointer; letter-spacing: var(--ls-body);
+  transition: background 120ms, opacity 120ms;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: 0.35; }
+.btn-ghost {
+  border: none; background: transparent;
+  color: var(--accent); font-family: var(--font);
+  font-size: 14px; cursor: pointer; padding: 0;
+}
+.otp-row { display: flex; gap: 8px; margin-bottom: 24px; }
+.otp-cell {
+  flex: 1; height: 58px;
+  border: 1.5px solid var(--line-2); border-radius: var(--r);
+  display: grid; place-items: center;
+  font-size: 24px; font-weight: 600;
+  background: var(--bg-card); font-variant-numeric: tabular-nums;
+}
+.otp-cell.filled { border-color: var(--accent); color: var(--accent); }
+.otp-cell.cursor { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.waiting-wrap {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 24px; text-align: center;
+}
+.waiting-icon {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--warning-soft); color: var(--warning);
+  display: grid; place-items: center; margin-bottom: 22px;
+}
+.hint-box {
+  background: var(--fill-2); border-radius: var(--r-lg);
+  padding: 14px 16px; width: 100%;
+  font-size: 13px; color: var(--fg-3); line-height: 1.6; margin-bottom: 20px;
+}
+.btn-secondary {
+  width: 100%; padding: 14px;
+  background: var(--fill-2); color: var(--fg);
+  border: none; border-radius: var(--r);
+  font-size: 15px; font-weight: 500; font-family: var(--font);
+  cursor: pointer;
+}
+
+/* ── Participant List ── */
+.page-hd { padding: 22px 18px 14px; }
+.page-title { font-size: 26px; font-weight: 700; letter-spacing: var(--ls-title); }
+.page-sub { font-size: 13px; color: var(--fg-3); margin-top: 3px; letter-spacing: var(--ls-caption); }
+
+.search-bar {
+  margin: 0 14px 12px;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-card); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 10px 14px;
+  color: var(--fg-3); font-size: 15px;
+}
+.search-bar input {
+  border: none; outline: none; flex: 1;
+  font-size: 15px; font-family: var(--font);
+  color: var(--fg); background: transparent;
+  letter-spacing: var(--ls-body);
+}
+.search-bar input::placeholder { color: var(--fg-3); }
+
+.p-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+  cursor: pointer; background: var(--bg-card);
+  transition: background 80ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.p-row:first-child { border-top: 1px solid var(--line); }
+.p-row:active { background: var(--fill-1); }
+.avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, #e4e4e7, #c8c8cd);
+  display: grid; place-items: center;
+  font-size: 15px; font-weight: 700; flex-shrink: 0;
+}
+.p-name { font-size: 15px; font-weight: 500; letter-spacing: var(--ls-body); }
+.p-sub  { font-size: 12px; color: var(--fg-3); letter-spacing: var(--ls-caption); }
+.tag-pill {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 8px; border-radius: var(--r-pill);
+  font-size: 11px; font-weight: 500;
+}
+.tag-medical { background: var(--danger-soft);  color: var(--danger);  }
+.tag-record  { background: var(--accent-soft);  color: var(--accent);  }
+
+/* ── Participant Detail ── */
+.p-hero {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 26px 20px 18px;
+  background: var(--bg-card); border-bottom: 1px solid var(--line);
+}
+.avatar-lg {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: linear-gradient(135deg, #e4e4e7, #c8c8cd);
+  display: grid; place-items: center;
+  font-size: 22px; font-weight: 700; margin-bottom: 10px;
+}
+.p-hero-name { font-size: 20px; font-weight: 700; letter-spacing: var(--ls-title); margin-bottom: 3px; }
+.p-hero-sub  { font-size: 13px; color: var(--fg-3); }
+
+.detail-section { padding: 18px 14px 0; }
+.detail-label {
+  font-size: 11px; font-weight: 600; color: var(--fg-3);
+  letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px;
+}
+.detail-card {
+  background: var(--bg-card); border-radius: var(--r-lg);
+  border: 1px solid var(--line); overflow: hidden; margin-bottom: 12px;
+}
+.detail-row {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; padding: 12px 14px; border-bottom: 1px solid var(--line);
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-key { font-size: 14px; color: var(--fg-3); flex-shrink: 0; letter-spacing: var(--ls-caption); }
+.detail-val { font-size: 14px; text-align: right; }
+.detail-val.warn   { color: var(--warning); font-weight: 500; }
+.detail-val.danger { color: var(--danger);  font-weight: 500; }
+
+/* 특이사항 박스 */
+.medical-box {
+  margin: 0 14px 0;
+  background: var(--danger-soft);
+  border: 1px solid rgba(191,32,32,0.18);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+}
+.medical-box-label {
+  font-size: 11px; font-weight: 700; color: var(--danger);
+  letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 5px;
+}
+.medical-box-text {
+  font-size: 14px; color: var(--fg-2); line-height: 1.5;
+  letter-spacing: var(--ls-body);
+}
+.no-medical-box {
+  margin: 0 14px 0;
+  background: var(--fill-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  font-size: 14px; color: var(--fg-3);
+}
+
+/* 진료 기록 */
+.record-item {
+  background: var(--bg-card); border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  padding: 13px 14px; margin-bottom: 8px;
+}
+.record-time {
+  font-size: 11px; color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--ls-caption); margin-bottom: 6px;
+}
+.record-text { font-size: 14px; line-height: 1.5; letter-spacing: var(--ls-body); }
+
+/* 기록 추가 */
+.add-record-wrap {
+  background: var(--bg-card); border-radius: var(--r-lg);
+  border: 1.5px solid var(--line-2); margin-bottom: 8px; overflow: hidden;
+  transition: border-color 120ms var(--ease);
+}
+.add-record-wrap:focus-within { border-color: var(--accent); }
+.add-record-textarea {
+  width: 100%; padding: 13px 14px;
+  border: none; outline: none; resize: none;
+  font-size: 15px; font-family: var(--font); color: var(--fg);
+  background: transparent; min-height: 88px;
+  line-height: 1.5; letter-spacing: var(--ls-body);
+}
+.add-record-textarea::placeholder { color: var(--fg-3); }
+.add-record-btn {
+  width: 100%; padding: 13px;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: var(--r);
+  font-size: 15px; font-weight: 600; font-family: var(--font);
+  cursor: pointer; letter-spacing: var(--ls-body);
+}
+.add-record-btn:disabled { opacity: 0.35; }
+.saved-banner {
+  padding: 11px 14px; border-radius: var(--r);
+  background: var(--success-soft); color: var(--success);
+  font-size: 14px; font-weight: 500; text-align: center;
+  margin-bottom: 8px;
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ── Mock Data ── */
+const EVENT = {
+  name: "2026 봄 현장학습",
+  dateRange: "2026.04.22 – 04.24",
+  location: "강원도 철원",
+  participantCount: 120,
+};
+
+const PARTICIPANTS = [
+  { id:1,  name:"김민준", school:"강남중 2학년", gender:"남", team:"1조", medicalNote:"", records:[] },
+  { id:2,  name:"이서연", school:"서초중 1학년", gender:"여", team:"2조", medicalNote:"천식 (흡입기 지참)", records:[
+    { id:'r1', time:"2026-04-22 14:32", text:"오후 야외 활동 중 호흡 곤란 호소. 흡입기 사용 후 안정됨. 휴식 15분 후 복귀." },
+  ]},
+  { id:3,  name:"박지훈", school:"송파중 3학년", gender:"남", team:"3조", medicalNote:"", records:[] },
+  { id:4,  name:"최수빈", school:"강남중 1학년", gender:"여", team:"4조", medicalNote:"갑각류 알레르기 (에피펜 지참)", records:[] },
+  { id:5,  name:"정현우", school:"서초중 2학년", gender:"남", team:"1조", medicalNote:"", records:[] },
+  { id:6,  name:"윤지아", school:"송파중 2학년", gender:"여", team:"2조", medicalNote:"편두통 (진통제 지참)", records:[
+    { id:'r2', time:"2026-04-23 09:15", text:"두통 호소. 진통제 복용 후 휴게실에서 1시간 휴식. 오전 일정 재합류." },
+  ]},
+  { id:7,  name:"강도현", school:"마포중 3학년", gender:"남", team:"3조", medicalNote:"", records:[] },
+  { id:8,  name:"한소희", school:"용산중 1학년", gender:"여", team:"4조", medicalNote:"", records:[] },
+  { id:9,  name:"임재현", school:"성동중 2학년", gender:"남", team:"5조", medicalNote:"당뇨 (혈당 측정기 지참)", records:[] },
+  { id:10, name:"오채원", school:"광진중 1학년", gender:"여", team:"6조", medicalNote:"", records:[] },
+];
+
+/* ── Icon ── */
+function Ico({ name, size=20, sw=1.8 }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    let tries = 0;
+    const render = () => {
+      if (!ref.current) return;
+      if (!window.lucide) { if (++tries < 20) setTimeout(render, 80); return; }
+      const key = name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+      const fn = window.lucide[key];
+      if (fn) {
+        const el = fn([size, size], { "stroke-width": sw, color: "currentColor" });
+        ref.current.innerHTML = typeof el === "string" ? el : el.outerHTML || "";
+      } else if (++tries < 20) setTimeout(render, 80);
+    };
+    render();
+  }, [name, size, sw]);
+  return <span ref={ref} style={{ display:"inline-flex", alignItems:"center", lineHeight:0, width:size, height:size }} />;
+}
+
+function StatusBar() {
+  return (
+    <div className="status-bar">
+      <span className="status-time">9:41</span>
+      <div className="dynamic-island" />
+      <span className="status-icons">
+        <Ico name="signal" size={13} sw={2.5} />
+        <Ico name="wifi" size={13} sw={2.5} />
+        <Ico name="battery" size={13} sw={2.5} />
+      </span>
+    </div>
+  );
+}
+
+function TopNav({ title, onBack, backLabel="뒤로", right }) {
+  return (
+    <div className="topnav">
+      {onBack
+        ? <button className="topnav-back" onClick={onBack}><Ico name="chevron-left" size={20} sw={2.5}/>{backLabel}</button>
+        : <div style={{minWidth:60}}/>}
+      <div className="topnav-title">{title}</div>
+      <div className="topnav-right">{right||null}</div>
+    </div>
+  );
+}
+
+/* ══ Login ══ */
+const MOCK_NEW_PHONE      = "01011111111";
+const MOCK_APPROVED_PHONE = "01022222222";
+
+function fmtSuffix(s) {
+  const d = s.replace(/\D/g, "").slice(0,8);
+  if (d.length <= 4) return d;
+  return d.slice(0,4) + "-" + d.slice(4);
+}
+function fullPhone(suffix) { return "010" + suffix.replace(/\D/g, ""); }
+
+function PhoneScreen({ onNew, onApproved }) {
+  const [suffix, setSuffix] = useState("");
+  const [err, setErr] = useState(false);
+  const digits = suffix.replace(/\D/g, "");
+  const canSubmit = digits.length === 8;
+  const handleChange = e => {
+    setErr(false);
+    const raw = e.target.value.replace(/\D/g, "").slice(0,8);
+    setSuffix(raw);
+  };
+  const submit = () => {
+    const ph = fullPhone(suffix);
+    if (ph === MOCK_APPROVED_PHONE) { onApproved(); return; }
+    if (ph === MOCK_NEW_PHONE) { onNew(ph); return; }
+    setErr(true);
+  };
+  return (
+    <div className="login-wrap">
+      <div className="login-logo">+</div>
+      <div className="login-title">스태프로<br/>로그인하기</div>
+      <div className="login-sub">초대받은 전화번호를 입력해 주세요.</div>
+      <div className="input-group">
+        <div className="input-label">전화번호</div>
+        <div className={`phone-field-wrap${err?" err":""}`}>
+          <span className="phone-prefix">010</span>
+          <input className="phone-suffix-input" type="tel" inputMode="numeric"
+            placeholder="1234-5678" value={fmtSuffix(suffix)} onChange={handleChange}
+            onKeyDown={e=>e.key==="Enter"&&canSubmit&&submit()} />
+        </div>
+        {err && <div style={{fontSize:12,color:"var(--danger)",marginTop:4}}>등록되지 않은 번호이거나 초대 링크가 유효하지 않아요.</div>}
+      </div>
+      <button className="btn-primary" disabled={!canSubmit} onClick={submit}>인증번호 받기</button>
+      <div style={{textAlign:"center",marginTop:20}}>
+        <span style={{fontSize:13,color:"var(--fg-3)"}}>이미 가입했다면 </span>
+        <button className="btn-ghost" onClick={()=>onApproved()}>로그인 →</button>
+      </div>
+    </div>
+  );
+}
+
+function OtpScreen({ phone, onNext, onBack }) {
+  const [digits, setDigits] = useState(["","","","","",""]);
+  const inputs = useRef([]);
+  const filled = digits.filter(Boolean).length;
+  const masked = phone ? phone.replace(/(\d{3})(\d{4})(\d{4})/, "$1-****-$3") : "";
+  const handleKey = (i, e) => {
+    if (e.key === "Backspace") {
+      if (!digits[i] && i > 0) {
+        inputs.current[i-1]?.focus();
+        setDigits(d => { const n=[...d]; n[i-1]=""; return n; });
+      } else {
+        setDigits(d => { const n=[...d]; n[i]=""; return n; });
+      }
+      return;
+    }
+    const v = e.key.replace(/\D/g,"");
+    if (!v) return;
+    const nd = [...digits]; nd[i] = v;
+    setDigits(nd);
+    if (i < 5) inputs.current[i+1]?.focus();
+    if (i === 5 && nd.every(Boolean)) setTimeout(onNext, 200);
+  };
+  return (
+    <div className="login-wrap">
+      <div className="login-logo">+</div>
+      <div className="login-title">인증번호 입력</div>
+      <div className="login-sub">{masked}로 발송된<br/>6자리 인증번호를 입력하세요.</div>
+      <div className="otp-row">
+        {digits.map((d,i) => (
+          <div key={i} className={`otp-cell${d?" filled":(!d&&i===filled?" cursor":"")}`}>
+            <input ref={el=>inputs.current[i]=el} type="tel" inputMode="numeric"
+              value={d} onKeyDown={e=>handleKey(i,e)} onChange={()=>{}}
+              style={{position:"absolute",opacity:0,width:1,height:1}}/>
+            {d || ""}
+          </div>
+        ))}
+      </div>
+      <button className="btn-primary" disabled={filled<6} onClick={onNext}>확인</button>
+      <div style={{textAlign:"center",marginTop:16}}>
+        <button className="btn-ghost" onClick={onBack}>← 전화번호 변경</button>
+      </div>
+    </div>
+  );
+}
+
+function RegisterScreen({ phone, onNext }) {
+  const [name, setName] = useState("");
+  return (
+    <div className="login-wrap">
+      <div className="login-logo">+</div>
+      <div className="login-title">정보 입력</div>
+      <div className="login-sub">명단에 표시될 이름을 입력해 주세요.</div>
+      <div className="input-group">
+        <div className="input-label">이름</div>
+        <input className="input-field" type="text" placeholder="홍길동" value={name} autoFocus onChange={e=>setName(e.target.value)} />
+      </div>
+      <button className="btn-primary" disabled={!name.trim()} onClick={onNext}>가입 신청</button>
+    </div>
+  );
+}
+
+function WaitingScreen({ onApprove }) {
+  return (
+    <div className="login-wrap" style={{paddingTop:60}}>
+      <div className="login-logo">+</div>
+      <div className="waiting-wrap" style={{paddingTop:0}}>
+        <div className="waiting-icon">
+          <Ico name="clock" size={32} sw={1.5}/>
+        </div>
+        <div style={{fontSize:22,fontWeight:700,letterSpacing:"var(--ls-title)",marginBottom:10}}>
+          승인 대기 중
+        </div>
+        <div style={{fontSize:14,color:"var(--fg-3)",lineHeight:1.6,marginBottom:24,letterSpacing:"var(--ls-body)",textAlign:"center"}}>
+          관리자가 신청을 검토 중이에요.<br/>승인 완료 시 알림을 보내드릴게요.
+        </div>
+        <div className="hint-box">승인까지 최대 몇 시간이 걸릴 수 있어요.</div>
+        <button className="btn-secondary" onClick={onApprove}>(목업) 승인됨 → 행사 목록</button>
+      </div>
+    </div>
+  );
+}
+
+/* ══ ParticipantList ══ */
+function ParticipantList({ participants, onSelect }) {
+  const [q, setQ] = useState("");
+  const filtered = participants.filter(p =>
+    p.name.includes(q) || p.school.includes(q) || p.team.includes(q)
+  );
+  return (
+    <>
+      <div className="page-hd">
+        <div className="page-title">참가자</div>
+        <div className="page-sub">{EVENT.name} · 전체 {participants.length}명</div>
+      </div>
+      <div className="search-bar">
+        <Ico name="search" size={16} sw={2}/>
+        <input placeholder="이름, 학교, 조 검색" value={q} onChange={e=>setQ(e.target.value)}/>
+      </div>
+      <div style={{background:"var(--bg-card)"}}>
+        {filtered.length === 0 && (
+          <div style={{padding:"32px 16px",textAlign:"center",color:"var(--fg-3)",fontSize:14}}>검색 결과가 없어요</div>
+        )}
+        {filtered.map(p => (
+          <div key={p.id} className="p-row" onClick={()=>onSelect(p)}>
+            <div className="avatar">{p.name[0]}</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div className="p-name">{p.name}</div>
+              <div className="p-sub">{p.school} · {p.team}</div>
+            </div>
+            <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:4}}>
+              {p.medicalNote && (
+                <span className="tag-pill tag-medical">특이사항</span>
+              )}
+              {p.records.length > 0 && (
+                <span className="tag-pill tag-record">기록 {p.records.length}</span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/* ══ ParticipantDetail ══ */
+function ParticipantDetail({ participant, onUpdateRecords, onDirtyChange }) {
+  const [text, setText] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [records, setRecords] = useState(participant.records);
+
+  const handleTextChange = (e) => {
+    setText(e.target.value);
+    onDirtyChange && onDirtyChange(e.target.value.trim() !== "");
+  };
+
+  const addRecord = () => {
+    if (!text.trim()) return;
+    const now = new Date();
+    const ts = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+    const rec = { id: "r" + Date.now(), time: ts, text: text.trim() };
+    const updated = [rec, ...records];
+    setRecords(updated);
+    onUpdateRecords(participant.id, updated);
+    setText("");
+    onDirtyChange && onDirtyChange(false);
+    setSaved(true);
+    setTimeout(()=>setSaved(false), 2000);
+  };
+
+  return (
+    <>
+      <div className="p-hero">
+        <div className="avatar-lg">{participant.name[0]}</div>
+        <div className="p-hero-name">{participant.name}</div>
+        <div className="p-hero-sub">{participant.school} · {participant.team} · {participant.gender}</div>
+      </div>
+
+      <div className="content" style={{paddingBottom:24}}>
+        {/* 특이사항 */}
+        <div style={{padding:"18px 14px 12px"}}>
+          <div className="detail-label" style={{marginBottom:8}}>등록 특이사항</div>
+          {participant.medicalNote
+            ? <div className="medical-box">
+                <div className="medical-box-label"><Ico name="alert-triangle" size={12} sw={2.5}/>주의</div>
+                <div className="medical-box-text">{participant.medicalNote}</div>
+              </div>
+            : <div className="no-medical-box">특이사항 없음</div>
+          }
+        </div>
+
+        {/* 진료 기록 추가 */}
+        <div className="detail-section">
+          <div className="detail-label">진료 기록 추가</div>
+          <div className="add-record-wrap">
+            <textarea className="add-record-textarea"
+              placeholder="내용을 자유롭게 입력하세요 (증상, 처치, 경과 등)"
+              value={text} onChange={handleTextChange}
+            />
+          </div>
+          {saved && <div className="saved-banner">✓ 기록이 저장됐어요</div>}
+          <button className="add-record-btn" disabled={!text.trim()} onClick={addRecord}>
+            기록 저장
+          </button>
+        </div>
+
+        {/* 기록 목록 */}
+        <div className="detail-section" style={{paddingBottom:32}}>
+          <div className="detail-label">기록 이력 {records.length > 0 ? `(${records.length})` : ""}</div>
+          {records.length === 0
+            ? <div style={{background:"var(--fill-1)",borderRadius:"var(--r-lg)",padding:"16px 14px",fontSize:14,color:"var(--fg-3)"}}>아직 기록이 없어요</div>
+            : records.map(r => (
+                <div key={r.id} className="record-item">
+                  <div className="record-time">{r.time}</div>
+                  <div className="record-text">{r.text}</div>
+                </div>
+              ))
+          }
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ══ App ══ */
+function App() {
+  const [loginStep, setLoginStep] = useState("phone");
+  const [loginPhone, setLoginPhone] = useState("");
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [participants, setParticipants] = useState(PARTICIPANTS);
+  const [selP, setSelP] = useState(null);
+  const [dirty, setDirty] = useState(false);
+
+  const updateRecords = (id, records) => {
+    setParticipants(prev => prev.map(p => p.id === id ? {...p, records} : p));
+    if (selP?.id === id) setSelP(prev => ({...prev, records}));
+  };
+
+  // 발표자료 외부 네비게이션 API
+  useEffect(() => {
+    function onMsg(e) {
+      if (!e.data || e.data.type !== '__staff_nav') return;
+      const d = e.data;
+      if (d.loggedIn !== undefined) setLoggedIn(d.loggedIn);
+      if (d.loginStep !== undefined) setLoginStep(d.loginStep);
+      if (d.selParticipantId !== undefined) {
+        if (d.selParticipantId === null) setSelP(null);
+        else setSelP(participants.find(p => p.id === d.selParticipantId) || null);
+      }
+    }
+    window.addEventListener('message', onMsg);
+    if (window.parent) window.parent.postMessage({type:'__staff_ready'}, '*');
+    return () => window.removeEventListener('message', onMsg);
+  }, [participants]);
+
+  // 화면/로그인 단계 전환 시 콘텐츠 영역 스크롤 최상단으로
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const el = document.querySelector('.content');
+      if (el) el.scrollTop = 0;
+      window.scrollTo(0, 0);
+    }, 30);
+    return () => clearTimeout(t);
+  }, [loggedIn, loginStep, selP]);
+
+  if (!loggedIn) {
+    return (
+      <div className="phone-wrap">
+        <StatusBar/>
+        <div className="screen">
+          {loginStep === "phone"    && <PhoneScreen    onNew={ph=>{ setLoginPhone(ph); setLoginStep("otp"); }} onApproved={()=>setLoggedIn(true)} />}
+          {loginStep === "otp"      && <OtpScreen      phone={loginPhone} onNext={()=>setLoginStep("register")} onBack={()=>setLoginStep("phone")} />}
+          {loginStep === "register" && <RegisterScreen phone={loginPhone} onNext={()=>setLoginStep("waiting")} />}
+          {loginStep === "waiting"  && <WaitingScreen  onApprove={()=>setLoggedIn(true)} />}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="phone-wrap">
+      <StatusBar/>
+      <div className="screen">
+        <TopNav
+          title={selP ? selP.name : "참가자"}
+          onBack={selP ? () => {
+            if (dirty && !window.confirm("작성 중인 기록이 있어요. 나가면 저장되지 않아요.")) return;
+            setDirty(false);
+            setSelP(null);
+          } : null}
+          backLabel="참가자"
+        />
+        <div className="content">
+          {!selP
+            ? <ParticipantList participants={participants} onSelect={p=>{ setDirty(false); setSelP(participants.find(x=>x.id===p.id)); }}/>
+            : <ParticipantDetail participant={selP} onUpdateRecords={updateRecords} onDirtyChange={setDirty}/>
+          }
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

@@ -1,0 +1,1955 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Camp OS — 멘토 모바일</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+/* ── Design Tokens (관리자 웹과 동일) ── */
+:root {
+  --bg-light: #f5f5f7;
+  --bg-card:  #ffffff;
+  --fg:       #1d1d1f;
+  --fg-2:     rgba(0,0,0,0.8);
+  --fg-3:     rgba(0,0,0,0.48);
+  --accent:       #0071e3;
+  --accent-hover: #0077ed;
+  --accent-soft:  rgba(0,113,227,0.08);
+  --success:      #00844f;
+  --success-soft: rgba(0,132,79,0.08);
+  --warning:      #b25e00;
+  --warning-soft: rgba(178,94,0,0.08);
+  --danger:       #bf2020;
+  --danger-soft:  rgba(191,32,32,0.08);
+  --line:   rgba(0,0,0,0.08);
+  --line-2: rgba(0,0,0,0.12);
+  --fill-1: rgba(0,0,0,0.03);
+  --fill-2: rgba(0,0,0,0.06);
+  --r-sm: 8px; --r: 12px; --r-lg: 18px; --r-pill: 980px;
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.03);
+  --shadow-2: 0 8px 24px rgba(0,0,0,0.06), 0 2px 6px rgba(0,0,0,0.04);
+  --ease: cubic-bezier(0.28,0.11,0.32,1);
+  --font: 'Pretendard Variable', Pretendard, -apple-system, system-ui, sans-serif;
+  --ls-title: -0.025em; --ls-body: -0.014em; --ls-caption: -0.01em;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  color: var(--fg);
+  background: #1a1a1a;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 20px 80px;
+  gap: 32px;
+}
+
+/* ── Phone Frame ── */
+.phone-wrap {
+  width: 390px;
+  min-height: calc(100vh - 24px);
+  background: var(--bg-light);
+  border-radius: 50px;
+  box-shadow: 0 0 0 10px #2a2a2a, 0 0 0 12px #3a3a3c, 0 40px 100px rgba(0,0,0,0.6);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* Dynamic Island */
+.status-bar {
+  background: #000;
+  padding: 0 28px;
+  height: 54px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 10px;
+  flex-shrink: 0;
+  position: relative;
+}
+.dynamic-island {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 126px; height: 34px;
+  background: #000;
+  border-radius: 20px;
+  border: 2px solid #1a1a1a;
+}
+.status-time { font-size: 15px; font-weight: 600; color: #fff; }
+.status-icons { display: flex; gap: 5px; align-items: center; }
+
+/* ── Screen ── */
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg-light);
+}
+
+/* ── Top Nav ── */
+.topnav {
+  background: rgba(245,245,247,0.88);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 8px 10px 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-height: 50px;
+}
+.topnav-back {
+  min-width: 36px; height: 36px;
+  display: flex; align-items: center; gap: 3px;
+  border: none; background: transparent; cursor: pointer;
+  color: var(--accent); font-size: 16px; font-weight: 400;
+  font-family: var(--font);
+  padding: 0 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.topnav-back:active { background: var(--accent-soft); }
+.topnav-title {
+  flex: 1; text-align: center;
+  font-size: 17px; font-weight: 600;
+  letter-spacing: var(--ls-title);
+}
+.topnav-right { min-width: 36px; display: flex; justify-content: flex-end; }
+
+/* ── Content ── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.content::-webkit-scrollbar { display: none; }
+.content { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── Bottom Tab Bar ── */
+.tab-bar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(252,252,254,0.94);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1px solid var(--line);
+  display: flex;
+  padding: 6px 0 22px;
+  z-index: 30;
+}
+.tab-item {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  padding: 4px 0;
+  cursor: pointer; border: none; background: transparent;
+  color: var(--fg-3); font-size: 10px; font-weight: 500;
+  font-family: var(--font); letter-spacing: 0;
+  transition: color 100ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab-item.active { color: var(--accent); }
+
+/* ── Login ── */
+.login-wrap {
+  flex: 1; display: flex; flex-direction: column;
+  padding: 36px 24px 32px;
+}
+.login-logo {
+  width: 48px; height: 48px;
+  background: #000; border-radius: 12px;
+  display: grid; place-items: center;
+  color: #fff; font-size: 20px; font-weight: 700;
+  margin-bottom: 28px;
+}
+.login-title {
+  font-size: 26px; font-weight: 700;
+  letter-spacing: var(--ls-title);
+  line-height: 1.2; margin-bottom: 8px;
+}
+.login-sub {
+  font-size: 14px; color: var(--fg-3);
+  line-height: 1.5; margin-bottom: 36px;
+  letter-spacing: var(--ls-body);
+}
+
+/* Phone field with 010 prefix */
+.phone-field-wrap {
+  display: flex; align-items: center;
+  border: 1.5px solid var(--line-2); border-radius: var(--r);
+  background: var(--bg-card); overflow: hidden;
+  transition: border-color 120ms var(--ease);
+  margin-bottom: 5px;
+}
+.phone-field-wrap:focus-within { border-color: var(--accent); }
+.phone-field-wrap.err { border-color: var(--danger); }
+.phone-prefix {
+  padding: 0 0 0 16px;
+  font-size: 17px; font-weight: 500; color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; flex-shrink: 0; letter-spacing: 0.04em;
+}
+.phone-suffix-input {
+  flex: 1; padding: 14px 16px 14px 6px;
+  border: none; outline: none;
+  font-size: 17px; font-family: var(--font);
+  color: var(--fg); background: transparent;
+  font-variant-numeric: tabular-nums; letter-spacing: 0.04em;
+  min-width: 0;
+}
+
+.input-label {
+  font-size: 12px; font-weight: 500;
+  color: var(--fg-2); margin-bottom: 6px;
+  letter-spacing: var(--ls-caption);
+}
+.input-field {
+  width: 100%; padding: 14px 16px;
+  border: 1.5px solid var(--line-2);
+  border-radius: var(--r);
+  font-size: 17px; font-family: var(--font);
+  color: var(--fg); background: var(--bg-card);
+  outline: none; letter-spacing: var(--ls-body);
+  transition: border-color 120ms var(--ease);
+}
+.input-field:focus { border-color: var(--accent); }
+.input-group { display: flex; flex-direction: column; margin-bottom: 18px; }
+.btn-primary {
+  width: 100%; padding: 15px;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: var(--r);
+  font-size: 17px; font-weight: 600; font-family: var(--font);
+  cursor: pointer; letter-spacing: var(--ls-body);
+  transition: background 120ms, opacity 120ms;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: 0.35; }
+.btn-ghost {
+  border: none; background: transparent;
+  color: var(--accent); font-family: var(--font);
+  font-size: 14px; cursor: pointer; padding: 0;
+}
+
+/* OTP */
+.otp-row { display: flex; gap: 8px; margin-bottom: 24px; }
+.otp-cell {
+  flex: 1; height: 58px;
+  border: 1.5px solid var(--line-2); border-radius: var(--r);
+  display: grid; place-items: center;
+  font-size: 24px; font-weight: 600;
+  background: var(--bg-card); font-variant-numeric: tabular-nums;
+}
+.otp-cell.filled { border-color: var(--accent); color: var(--accent); }
+.otp-cell.cursor { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* Waiting */
+.waiting-wrap {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 24px; text-align: center;
+}
+.waiting-icon {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--warning-soft); color: var(--warning);
+  display: grid; place-items: center; margin-bottom: 22px;
+}
+.hint-box {
+  background: var(--fill-2); border-radius: var(--r-lg);
+  padding: 14px 16px; width: 100%;
+  font-size: 13px; color: var(--fg-3); line-height: 1.6; margin-bottom: 20px;
+}
+.btn-secondary {
+  width: 100%; padding: 14px;
+  background: var(--fill-2); color: var(--fg);
+  border: none; border-radius: var(--r);
+  font-size: 15px; font-weight: 500; font-family: var(--font);
+  cursor: pointer;
+}
+.btn-secondary:hover { background: var(--fill-1); }
+
+/* ── Event List ── */
+.page-hd { padding: 22px 18px 14px; }
+.page-hd-row { display: flex; align-items: flex-start; justify-content: space-between; }
+.page-title { font-size: 26px; font-weight: 700; letter-spacing: var(--ls-title); }
+.page-sub { font-size: 13px; color: var(--fg-3); margin-top: 3px; letter-spacing: var(--ls-caption); }
+
+.event-card {
+  margin: 0 14px 10px;
+  background: var(--bg-card); border-radius: var(--r-lg);
+  padding: 16px 16px 14px; box-shadow: var(--shadow-1);
+  border: 1px solid var(--line);
+  cursor: pointer; transition: transform 100ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.event-card:active { transform: scale(0.99); }
+.ev-badge-row { margin-bottom: 10px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: var(--r-pill);
+  font-size: 12px; font-weight: 600;
+}
+.badge-active   { background: var(--success-soft); color: var(--success); }
+.badge-upcoming { background: var(--accent-soft);  color: var(--accent);  }
+.badge-done     { background: var(--fill-2);        color: var(--fg-3);   }
+.ev-name { font-size: 16px; font-weight: 600; letter-spacing: var(--ls-title); margin-bottom: 4px; line-height: 1.3; }
+.ev-date { font-size: 12px; color: var(--fg-3); letter-spacing: var(--ls-caption); margin-bottom: 12px; }
+.ev-meta { display: flex; gap: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ev-meta-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--fg-3); }
+.ev-meta-item.accent { color: var(--accent); }
+
+/* Live dot */
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #30d158; animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+/* ── Event Home ── */
+.ev-hero {
+  background: linear-gradient(150deg, #1d1d1f 0%, #3a3a3c 100%);
+  padding: 22px 18px 18px; color: #fff;
+}
+.ev-hero-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: var(--r-pill);
+  font-size: 11px; font-weight: 600;
+  background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.9);
+  margin-bottom: 10px;
+}
+.ev-hero-title { font-size: 21px; font-weight: 700; letter-spacing: var(--ls-title); line-height: 1.2; margin-bottom: 5px; }
+.ev-hero-date  { font-size: 12px; color: rgba(255,255,255,0.55); letter-spacing: var(--ls-caption); }
+
+.section-wrap { padding: 18px 14px 0; }
+.section-label {
+  font-size: 11px; font-weight: 600; color: var(--fg-3);
+  letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px;
+}
+.info-card {
+  background: var(--bg-card); border-radius: var(--r-lg);
+  border: 1px solid var(--line); overflow: hidden; margin-bottom: 12px;
+}
+.info-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; border-bottom: 1px solid var(--line);
+}
+.info-row:last-child { border-bottom: none; }
+.info-key { font-size: 14px; color: var(--fg-3); letter-spacing: var(--ls-caption); }
+.info-val { font-size: 14px; font-weight: 500; }
+
+/* Schedule mini */
+.sch-mini {
+  background: var(--bg-card); border-radius: var(--r);
+  padding: 12px 14px; border: 1px solid var(--line);
+  display: flex; gap: 12px; align-items: flex-start;
+  margin-bottom: 8px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sch-mini:active { background: var(--fill-1); }
+.sch-mini.current { border-color: var(--accent); background: var(--accent-soft); }
+.sch-mini-time { font-size: 12px; color: var(--fg-3); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 78px; padding-top: 1px; }
+.sch-mini-name { font-size: 14px; font-weight: 500; line-height: 1.3; }
+.sch-mini-sub  { font-size: 12px; color: var(--fg-3); margin-top: 2px; }
+.sch-mini.current .sch-mini-name { color: var(--accent); }
+.sch-mini.current .sch-mini-sub  { color: var(--accent); opacity: .7; }
+
+/* Quick actions */
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px 14px 0; }
+.quick-btn {
+  background: var(--bg-card); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+  cursor: pointer; text-align: left;
+  transition: transform 100ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.quick-btn:active { transform: scale(0.98); }
+.quick-icon {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: grid; place-items: center;
+}
+.quick-label { font-size: 13px; font-weight: 600; letter-spacing: var(--ls-caption); }
+.quick-meta  { font-size: 11px; color: var(--fg-3); }
+
+/* ── Team View ── */
+.team-meta-bar {
+  padding: 12px 16px 10px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.team-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: var(--r-pill);
+  background: #1d1d1f; color: #fff;
+  font-size: 14px; font-weight: 600;
+}
+.p-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+  cursor: pointer; background: var(--bg-card);
+  transition: background 80ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.p-row:first-child { border-top: 1px solid var(--line); }
+.p-row:active { background: var(--fill-1); }
+.avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, #e4e4e7, #c8c8cd);
+  display: grid; place-items: center;
+  font-size: 15px; font-weight: 700; flex-shrink: 0;
+}
+.p-name { font-size: 15px; font-weight: 500; letter-spacing: var(--ls-body); }
+.p-sub  { font-size: 12px; color: var(--fg-3); letter-spacing: var(--ls-caption); }
+.tag-pill {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 8px; border-radius: var(--r-pill);
+  font-size: 11px; font-weight: 500;
+}
+.tag-allergy { background: var(--warning-soft); color: var(--warning); }
+.tag-medical { background: var(--danger-soft);  color: var(--danger);  }
+
+/* ── Participant Detail ── */
+.p-hero {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 26px 20px 18px;
+  background: var(--bg-card); border-bottom: 1px solid var(--line);
+}
+.avatar-lg {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: linear-gradient(135deg, #e4e4e7, #c8c8cd);
+  display: grid; place-items: center;
+  font-size: 22px; font-weight: 700; margin-bottom: 10px;
+}
+.p-hero-name { font-size: 20px; font-weight: 700; letter-spacing: var(--ls-title); margin-bottom: 3px; }
+.p-hero-sub  { font-size: 13px; color: var(--fg-3); }
+
+.detail-section { padding: 18px 14px 0; }
+.detail-label {
+  font-size: 11px; font-weight: 600; color: var(--fg-3);
+  letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px;
+}
+.detail-card {
+  background: var(--bg-card); border-radius: var(--r-lg);
+  border: 1px solid var(--line); overflow: hidden; margin-bottom: 12px;
+}
+.detail-row {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; padding: 12px 14px; border-bottom: 1px solid var(--line);
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-key { font-size: 14px; color: var(--fg-3); flex-shrink: 0; letter-spacing: var(--ls-caption); }
+.detail-val { font-size: 14px; text-align: right; }
+.detail-val.warn   { color: var(--warning); font-weight: 500; }
+.detail-val.danger { color: var(--danger);  font-weight: 500; }
+.note-field {
+  width: 100%; padding: 13px 14px;
+  border: 1.5px solid var(--line-2); border-radius: var(--r-lg);
+  font-size: 15px; font-family: var(--font); color: var(--fg);
+  background: var(--bg-card); outline: none; resize: none;
+  min-height: 90px; line-height: 1.5; letter-spacing: var(--ls-body);
+  transition: border-color 120ms var(--ease);
+}
+.note-field:focus { border-color: var(--accent); }
+.save-btn {
+  width: 100%; padding: 13px;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: var(--r);
+  font-size: 15px; font-weight: 600; font-family: var(--font);
+  cursor: pointer; margin-top: 8px;
+}
+
+/* ── Schedule List ── */
+.date-label {
+  font-size: 11px; font-weight: 600; color: var(--fg-3);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 14px 16px 6px;
+}
+.sch-card {
+  margin: 0 14px 10px;
+  background: var(--bg-card); border-radius: var(--r-lg);
+  padding: 13px 14px; border: 1px solid var(--line);
+  box-shadow: var(--shadow-1); cursor: pointer;
+  transition: transform 100ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.sch-card:active { transform: scale(0.99); }
+.sch-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+.sch-time { font-size: 12px; color: var(--fg-3); font-variant-numeric: tabular-nums; letter-spacing: var(--ls-caption); }
+.sch-chip {
+  font-size: 11px; font-weight: 600; padding: 2px 8px;
+  border-radius: var(--r-pill);
+}
+.chip-done     { background: var(--success-soft); color: var(--success); }
+.chip-active   { background: var(--accent-soft);  color: var(--accent);  }
+.chip-upcoming { background: var(--fill-2);        color: var(--fg-3);   }
+.sch-card-title { font-size: 16px; font-weight: 600; letter-spacing: var(--ls-title); margin-bottom: 6px; }
+.sch-card-meta  { display: flex; gap: 12px; }
+.sch-meta-item  { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--fg-3); }
+.sch-meta-item.warn { color: var(--warning); }
+
+/* ── Schedule Detail ── */
+.sch-hero {
+  background: var(--bg-card); padding: 18px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.sch-hero-time  { font-size: 12px; color: var(--fg-3); margin-bottom: 5px; letter-spacing: var(--ls-caption); }
+.sch-hero-title { font-size: 20px; font-weight: 700; letter-spacing: var(--ls-title); line-height: 1.2; margin-bottom: 10px; }
+.sch-chip-row   { display: flex; gap: 7px; flex-wrap: wrap; }
+.sch-chip-outline {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: var(--r-pill);
+  font-size: 12px; font-weight: 500;
+  background: var(--fill-2); color: var(--fg-2);
+}
+
+/* Photos */
+.photo-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; margin-bottom: 12px; }
+.photo-thumb {
+  aspect-ratio: 1; border-radius: 6px;
+  background: var(--fill-2); display: grid; place-items: center;
+}
+.photo-add {
+  aspect-ratio: 1; border-radius: 6px;
+  border: 1.5px dashed var(--line-2); background: var(--fill-1);
+  display: grid; place-items: center; cursor: pointer;
+  color: var(--fg-3); transition: all 100ms;
+}
+.photo-add:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+/* Untagged */
+.untag-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 16px; border-bottom: 1px solid var(--line);
+  background: var(--bg-card);
+}
+.untag-row:last-child { border-bottom: none; }
+.untag-name { font-size: 14px; font-weight: 500; }
+.untag-sub  { font-size: 12px; color: var(--fg-3); }
+.tag-action-btn {
+  padding: 6px 13px; background: var(--accent-soft); color: var(--accent);
+  border: none; border-radius: var(--r-pill);
+  font-size: 12px; font-weight: 600; font-family: var(--font); cursor: pointer;
+}
+
+.end-btn {
+  margin: 14px; padding: 15px;
+  background: #1d1d1f; color: #fff;
+  border: none; border-radius: var(--r-lg);
+  font-size: 16px; font-weight: 600; font-family: var(--font);
+  cursor: pointer; width: calc(100% - 28px);
+  letter-spacing: var(--ls-body); transition: opacity 100ms;
+}
+.end-btn:active { opacity: .7; }
+.ended-banner {
+  margin: 14px; padding: 13px 16px;
+  background: var(--success-soft); border: 1px solid rgba(0,132,79,0.2);
+  border-radius: var(--r-lg); text-align: center;
+  font-size: 14px; color: var(--success); font-weight: 500;
+}
+
+/* ── Attendance ── */
+.att-banner {
+  margin: 14px; background: var(--accent-soft);
+  border: 1px solid rgba(0,113,227,0.15);
+  border-radius: var(--r-lg); padding: 13px 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.att-banner-icon {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--accent); display: grid; place-items: center;
+  color: #fff; flex-shrink: 0;
+}
+.att-banner-title { font-size: 14px; font-weight: 600; color: var(--accent); }
+.att-banner-sub   { font-size: 12px; color: var(--fg-3); margin-top: 2px; }
+
+.att-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 0 14px 14px; }
+.att-stat {
+  background: var(--bg-card); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 12px; text-align: center;
+}
+.att-num { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.att-lbl { font-size: 11px; color: var(--fg-3); margin-top: 2px; }
+
+.att-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+  background: var(--bg-card); cursor: pointer;
+  transition: background 80ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.att-row:first-child { border-top: 1px solid var(--line); }
+.att-row:active { background: var(--fill-1); }
+.att-row.on { background: var(--success-soft); }
+.check-circle {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid var(--line-2);
+  display: grid; place-items: center; flex-shrink: 0;
+  color: transparent; transition: all 120ms var(--ease);
+}
+.check-circle.on { border-color: var(--success); background: var(--success); color: #fff; }
+.att-name { font-size: 15px; font-weight: 500; }
+.att-sub  { font-size: 12px; color: var(--fg-3); }
+.att-time { font-size: 11px; color: var(--success); font-weight: 500; }
+
+.att-submit {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--line); background: var(--bg-light);
+}
+
+/* ── Tag Modal ── */
+.modal-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.38);
+  display: flex; align-items: flex-end;
+  z-index: 100;
+}
+.modal-sheet {
+  background: var(--bg-card); border-radius: 22px 22px 0 0;
+  width: 100%; max-height: 78%;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.modal-handle {
+  width: 36px; height: 4px; border-radius: 2px;
+  background: var(--line-2); margin: 10px auto 0; flex-shrink: 0;
+}
+.modal-hd {
+  padding: 14px 14px 12px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.modal-title { font-size: 17px; font-weight: 600; letter-spacing: var(--ls-title); }
+.modal-close {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--fill-2); border: none; cursor: pointer;
+  display: grid; place-items: center; color: var(--fg-2);
+}
+.modal-body { flex: 1; overflow-y: auto; }
+.modal-ft { padding: 12px 14px 20px; border-top: 1px solid var(--line); flex-shrink: 0; }
+.tag-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; cursor: pointer;
+  transition: background 80ms;
+}
+.tag-row:active { background: var(--fill-1); }
+.check-sq {
+  width: 22px; height: 22px; border-radius: 6px;
+  border: 2px solid var(--line-2);
+  display: grid; place-items: center; flex-shrink: 0;
+  color: transparent; transition: all 120ms var(--ease);
+}
+.check-sq.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+/* ── Photo Detail ── */
+.photo-full {
+  width: 100%; aspect-ratio: 4/3;
+  display: grid; place-items: center;
+  color: rgba(255,255,255,0.55);
+}
+.tagged-section { padding: 14px 16px 0; }
+.tagged-chips-wrap {
+  display: flex; flex-wrap: wrap; gap: 7px;
+  padding: 12px 14px;
+  background: var(--bg-card); border: 1px solid var(--line);
+  border-radius: var(--r-lg); min-height: 50px;
+}
+.tagged-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 7px 5px 11px;
+  background: var(--accent-soft); color: var(--accent);
+  border-radius: var(--r-pill); font-size: 13px; font-weight: 500;
+}
+.tagged-chip-remove {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(0,113,227,0.18); border: none; cursor: pointer;
+  display: grid; place-items: center; color: var(--accent); padding: 0; flex-shrink: 0;
+}
+.add-member-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 16px; border-bottom: 1px solid var(--line);
+  background: var(--bg-card); cursor: pointer;
+  transition: background 80ms; -webkit-tap-highlight-color: transparent;
+}
+.add-member-row:first-child { border-top: 1px solid var(--line); }
+.add-member-row:active { background: var(--fill-1); }
+.add-circle {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--accent);
+  display: grid; place-items: center; color: var(--accent); flex-shrink: 0;
+}
+.photo-thumb-wrap { position: relative; cursor: pointer; }
+.photo-tag-badge {
+  position: absolute; bottom: 4px; right: 4px;
+  background: rgba(0,0,0,0.55); color: #fff;
+  border-radius: var(--r-pill); font-size: 10px; font-weight: 600;
+  padding: 2px 6px; display: flex; align-items: center; gap: 3px;
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ── Mock Data ── */
+const EVENTS = [
+  {
+    id: 1,
+    name: "2026 여름 리더십 캠프",
+    status: "active",
+    dateRange: "2026.07.14 – 07.16",
+    location: "강원도 평창",
+    teamNo: 3,
+    participantCount: 6,
+    hasAttendance: true,
+    gatherPoint: "강남역 10번 출구",
+  },
+  {
+    id: 2,
+    name: "2026 봄 진로 탐색 캠프",
+    status: "upcoming",
+    dateRange: "2026.05.02 – 05.03",
+    location: "경기도 가평",
+    teamNo: 2,
+    participantCount: 5,
+    hasAttendance: false,
+    gatherPoint: null,
+  },
+  {
+    id: 3,
+    name: "2025 겨울 과학 캠프",
+    status: "done",
+    dateRange: "2025.12.20 – 12.22",
+    location: "충청북도 제천",
+    teamNo: 1,
+    participantCount: 7,
+    hasAttendance: false,
+    gatherPoint: null,
+  },
+];
+
+const PARTICIPANTS = [
+  { id: 1, name: "김민준", school: "강남중학교 2학년", hasAllergy: true,  allergyNote: "우유, 견과류",    hasMedical: false, medicalNote: "",                  note: "",                         tagCount: 3 },
+  { id: 2, name: "이서연", school: "서초중학교 1학년", hasAllergy: false, allergyNote: "",               hasMedical: true,  medicalNote: "천식 (흡입기 지참)",    note: "야외 활동 시 흡입기 확인",  tagCount: 5 },
+  { id: 3, name: "박지훈", school: "송파중학교 3학년", hasAllergy: false, allergyNote: "",               hasMedical: false, medicalNote: "",                  note: "",                         tagCount: 2 },
+  { id: 4, name: "최수빈", school: "강남중학교 1학년", hasAllergy: true,  allergyNote: "갑각류",          hasMedical: false, medicalNote: "",                  note: "수영 못함",                 tagCount: 4 },
+  { id: 5, name: "정현우", school: "서초중학교 2학년", hasAllergy: false, allergyNote: "",               hasMedical: false, medicalNote: "",                  note: "",                         tagCount: 1 },
+  { id: 6, name: "윤지아", school: "송파중학교 2학년", hasAllergy: false, allergyNote: "",               hasMedical: true,  medicalNote: "편두통 (약 지참)",     note: "",                         tagCount: 0 },
+];
+
+const SCHEDULES = [
+  { id: 1, date: "2026-07-14", time: "08:00 – 09:30", title: "집결 및 출발",         location: "강남역 10번 출구",  status: "done",     photoCount: 4, untagged: []        },
+  { id: 2, date: "2026-07-14", time: "12:30 – 14:00", title: "점심 식사",           location: "평창 캠프장",       status: "done",     photoCount: 2, untagged: [1]       },
+  { id: 3, date: "2026-07-14", time: "14:30 – 17:00", title: "아이스브레이킹 활동", location: "야외 운동장",        status: "active",   photoCount: 1, untagged: [1,3,4,6] },
+  { id: 4, date: "2026-07-14", time: "19:00 – 21:00", title: "팀 미션: 리더십 게임", location: "대강당",           status: "upcoming", photoCount: 0, untagged: []        },
+  { id: 5, date: "2026-07-15", time: "09:00 – 12:00", title: "야외 탐방 활동",      location: "캠프장 인근 숲",    status: "upcoming", photoCount: 0, untagged: []        },
+  { id: 6, date: "2026-07-15", time: "14:00 – 16:00", title: "창업 아이디어 발표",  location: "세미나실",          status: "upcoming", photoCount: 0, untagged: []        },
+];
+
+/* 사진별 태그 초기 데이터 (scheduleId → photos[]) */
+const PHOTOS_INIT = {
+  1: [
+    { id: 'p1-1', color: '#4A90E2', tags: [1, 2, 3, 4, 5, 6] },
+    { id: 'p1-2', color: '#7ED321', tags: [1, 2, 3] },
+    { id: 'p1-3', color: '#F5A623', tags: [4, 5, 6] },
+    { id: 'p1-4', color: '#BD10E0', tags: [1, 4] },
+  ],
+  2: [
+    { id: 'p2-1', color: '#50E3C2', tags: [1, 2, 3, 4, 5] },
+    { id: 'p2-2', color: '#9013FE', tags: [] },
+  ],
+  3: [
+    { id: 'p3-1', color: '#F5A623', tags: [2, 5] },
+  ],
+};
+
+const ATT_LIST_INIT = [
+  { id: 1, name: "김민준", school: "강남중학교 2학년", checked: true,  time: "07:52" },
+  { id: 2, name: "이서연", school: "서초중학교 1학년", checked: true,  time: "07:58" },
+  { id: 3, name: "박지훈", school: "송파중학교 3학년", checked: false, time: null    },
+  { id: 4, name: "최수빈", school: "강남중학교 1학년", checked: true,  time: "08:01" },
+  { id: 5, name: "정현우", school: "서초중학교 2학년", checked: false, time: null    },
+  { id: 6, name: "윤지아", school: "송파중학교 2학년", checked: false, time: null    },
+];
+
+/* 현장 보고 목 데이터 */
+const FIELD_REPORTS_INIT = [
+  { id: 1, scheduleId: 2, scheduleName: '점심 식사', content: '팀원 박지훈 학생이 식사를 거의 하지 않고 있습니다. 가정 사정으로 컨디션이 좋지 않다고 합니다. 상담 또는 보호자 연락 확인 부탁드립니다.', author: '김멘토', time: '2026-07-14 12:48', confirmed: true },
+  { id: 2, scheduleId: 3, scheduleName: '아이스브레이킹 활동', content: '야외 활동 중 윤지아 학생이 발목을 가볍게 접질렸습니다. 현재는 걸을 수 있으나 메딕 확인 및 보호자 연락 여부 결정 요청드립니다.', author: '김멘토', time: '2026-07-14 15:22', confirmed: false },
+];
+
+/* 멘토 대상 행사 공지 목 데이터 */
+const NOTICES = [
+  { id: 1, type: "긴급", title: "오후 야외 활동 장소 변경", body: "기상 악화로 야외 운동장 → 대강당으로 변경합니다. 팀원들에게 안내 부탁드립니다.", author: "김운영 (운영팀장)", postedAt: "2026-07-14 13:20" },
+  { id: 2, type: "일반", title: "점심 식사 안내", body: "12:30 캠프장 식당 1층에서 점심 식사 진행됩니다. 팀원들과 함께 이동해 주세요.", author: "이스태프 (스태프)", postedAt: "2026-07-14 11:45" },
+  { id: 3, type: "일반", title: "멘토 오리엔테이션 자료 공유", body: "오늘 진행될 팀 미션 상세 가이드입니다. 미리 숙지해 주세요.", author: "김운영 (운영팀장)", postedAt: "2026-07-14 08:00" },
+];
+
+/* ── Icon helper ── */
+function Ico({ name, size = 20, sw = 1.8 }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    let tries = 0;
+    const render = () => {
+      if (!ref.current) return;
+      if (!window.lucide) { if (++tries < 20) setTimeout(render, 80); return; }
+      const key = name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+      const fn = window.lucide[key];
+      if (fn) {
+        const el = fn([size, size], { "stroke-width": sw, color: "currentColor" });
+        ref.current.innerHTML = typeof el === "string" ? el : el.outerHTML || "";
+      } else if (++tries < 20) {
+        setTimeout(render, 80);
+      }
+    };
+    render();
+  }, [name, size, sw]);
+  return <span ref={ref} style={{ display: "inline-flex", alignItems: "center", lineHeight: 0, width: size, height: size }} />;
+}
+
+/* ── Status Bar ── */
+function StatusBar() {
+  return (
+    <div className="status-bar">
+      <span className="status-time" style={{ color: "#fff" }}>9:41</span>
+      <div className="dynamic-island" />
+      <span className="status-icons">
+        <Ico name="signal"  size={13} sw={2.5} /><span style={{ color: "#fff", fontSize: 12 }}></span>
+        <Ico name="wifi"    size={13} sw={2.5} />
+        <Ico name="battery" size={13} sw={2.5} />
+      </span>
+    </div>
+  );
+}
+
+/* ── Top Nav ── */
+function TopNav({ title, onBack, backLabel = "뒤로", right }) {
+  return (
+    <div className="topnav">
+      {onBack
+        ? <button className="topnav-back" onClick={onBack}><Ico name="chevron-left" size={20} sw={2.5} />{backLabel}</button>
+        : <div style={{ minWidth: 60 }} />}
+      <div className="topnav-title">{title}</div>
+      <div className="topnav-right" style={{ minWidth: 60, display: "flex", justifyContent: "flex-end" }}>{right || null}</div>
+    </div>
+  );
+}
+
+/* ── Tab Icons (인라인 SVG — CDN 무관) ── */
+function TabIco({ id }) {
+  const p = { width:24, height:24, viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", strokeWidth:"1.8", strokeLinecap:"round", strokeLinejoin:"round" };
+  if (id === "home")       return <svg {...p}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>;
+  if (id === "team")       return <svg {...p}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
+  if (id === "schedule")   return <svg {...p}><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>;
+  if (id === "notices")    return <svg {...p}><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>;
+  if (id === "attendance") return <svg {...p}><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>;
+  if (id === "fieldReport") return <svg {...p}><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>;
+  return null;
+}
+
+/* ── Tab Bar ── */
+function TabBar({ active, onTab, unreadNotices }) {
+  const tabs = [
+    { id: "home",        label: "홈"      },
+    { id: "team",        label: "담당 팀"  },
+    { id: "fieldReport", label: "현장 보고" },
+    { id: "notices",     label: "공지"    },
+  ];
+  return (
+    <div className="tab-bar">
+      {tabs.map(t => (
+        <button key={t.id}
+          className={`tab-item ${active === t.id ? "active" : ""}`}
+          style={t.disabled ? { opacity: 0.3, pointerEvents: "none" } : {}}
+          onClick={() => !t.disabled && onTab(t.id)}>
+          <div style={{ position: "relative", display: "inline-flex" }}>
+            <TabIco id={t.id} />
+            {t.id === "notices" && unreadNotices > 0 && (
+              <span style={{ position: "absolute", top: -2, right: -4, width: 7, height: 7, borderRadius: "50%", background: "var(--danger)", border: "1.5px solid rgba(252,252,254,0.94)" }} />
+            )}
+          </div>
+          {t.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ══ Login Screens ══ */
+/* 목업용 번호 규칙
+   01011111111 → 신규 멘토
+   01022222222 → 이미 승인된 멘토
+   그 외        → 에러
+*/
+const MOCK_NEW_PHONE      = "01011111111";
+const MOCK_APPROVED_PHONE = "01022222222";
+
+/* 전화번호 포맷: digits(숫자만) → "XXXX-XXXX" (010 제외 뒷부분) */
+function fmtSuffix(s) {
+  const d = s.replace(/\D/g, "").slice(0, 8);
+  if (d.length <= 4) return d;
+  return d.slice(0, 4) + "-" + d.slice(4);
+}
+function fullPhone(suffix) {
+  return "010" + suffix.replace(/\D/g, "");
+}
+
+function PhoneScreen({ onNew, onApproved }) {
+  const [suffix, setSuffix] = useState("");
+  const [err, setErr]       = useState(false);
+  const digits              = suffix.replace(/\D/g, "");
+  const canSubmit           = digits.length === 8;
+
+  const handleChange = e => {
+    setErr(false);
+    const raw = e.target.value.replace(/\D/g, "").slice(0, 8);
+    setSuffix(raw);
+  };
+
+  const handleSubmit = () => {
+    const phone = fullPhone(suffix);
+    if      (phone === MOCK_NEW_PHONE)      { setErr(false); onNew(phone); }
+    else if (phone === MOCK_APPROVED_PHONE) { setErr(false); onApproved(); }
+    else setErr(true);
+  };
+
+  return (
+    <div className="login-wrap">
+      <div className="login-logo">C</div>
+      <div className="login-title">멘토로<br/>로그인하기</div>
+      <div className="login-sub">초대받은 전화번호를 입력해 주세요.</div>
+
+      <div className="input-label">전화번호</div>
+      <div className={`phone-field-wrap ${err ? "err" : ""}`}>
+        <span className="phone-prefix">010</span>
+        <input
+          className="phone-suffix-input"
+          type="tel"
+          inputMode="numeric"
+          placeholder="1234-5678"
+          value={fmtSuffix(suffix)}
+          onChange={handleChange}
+          onKeyDown={e => { if (e.key === "Enter" && canSubmit) handleSubmit(); }}
+          autoFocus
+        />
+      </div>
+      {err
+        ? <div style={{ fontSize: 12, color: "var(--danger)", marginTop: 6, marginBottom: 14 }}>초대 링크가 발송된 번호가 아닙니다.</div>
+        : <div style={{ height: 20 }} />}
+
+      <button className="btn-primary" disabled={!canSubmit} onClick={handleSubmit}>계속</button>
+
+      <div style={{ marginTop: 20, background: "var(--fill-2)", borderRadius: "var(--r)", padding: "12px 14px", fontSize: 12, color: "var(--fg-3)", lineHeight: 1.8 }}>
+        <b style={{ color: "var(--fg-2)" }}>목업 테스트 번호</b><br/>
+        1111-1111 → 신규 멘토<br/>
+        2222-2222 → 이미 승인된 멘토
+      </div>
+    </div>
+  );
+}
+
+function OtpScreen({ phone, onNext, onBack }) {
+  const digits = ["1","2","3","4","",""];
+  const filled = digits.filter(Boolean).length;
+  const masked = phone ? phone.replace(/(\d{3})(\d{4})(\d{4})/, "$1-****-$3") : "";
+  return (
+    <div className="login-wrap">
+      <button className="topnav-back" style={{ alignSelf: "flex-start", marginBottom: 24, padding: 0 }} onClick={onBack}>
+        <Ico name="chevron-left" size={20} sw={2.5} />뒤로
+      </button>
+      <div className="login-title">인증번호 입력</div>
+      <div className="login-sub">{masked}로 발송된<br/>6자리 인증번호를 입력하세요.</div>
+      <div className="otp-row">
+        {digits.map((d, i) => (
+          <div key={i} className={`otp-cell ${d ? "filled" : i === filled ? "cursor" : ""}`}>{d}</div>
+        ))}
+      </div>
+      <button className="btn-primary" onClick={onNext}>확인</button>
+      <div style={{ textAlign: "center", marginTop: 16 }}>
+        <button className="btn-ghost">인증번호 재발송</button>
+      </div>
+    </div>
+  );
+}
+
+function RegisterScreen({ phone, onNext }) {
+  const [name, setName] = useState("");
+  const fmtPhone = phone ? phone.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3") : "";
+  return (
+    <div className="login-wrap">
+      <div className="login-logo">C</div>
+      <div className="login-title">정보 입력</div>
+      <div className="login-sub" style={{ marginBottom: 20 }}>명단에 표시될 이름을 입력해 주세요.</div>
+
+      <div style={{ background: "var(--accent-soft)", border: "1px solid rgba(0,113,227,0.15)", borderRadius: "var(--r-lg)", padding: "13px 14px", marginBottom: 22, display: "flex", alignItems: "center", gap: 10 }}>
+        <div style={{ width: 32, height: 32, borderRadius: 8, background: "var(--accent)", display: "grid", placeItems: "center", color: "#fff", flexShrink: 0 }}>
+          <Ico name="tent-tree" size={16} sw={1.8} />
+        </div>
+        <div>
+          <div style={{ fontSize: 11, color: "var(--accent)", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: 2 }}>초대된 행사</div>
+          <div style={{ fontSize: 14, fontWeight: 600 }}>2026 여름 리더십 캠프</div>
+        </div>
+      </div>
+
+      <div className="input-group">
+        <div className="input-label">전화번호</div>
+        <div style={{ position: "relative" }}>
+          <input className="input-field" value={fmtPhone} readOnly
+            style={{ background: "var(--fill-1)", color: "var(--fg-2)", paddingRight: 80, fontVariantNumeric: "tabular-nums", letterSpacing: "0.04em" }} />
+          <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 12, fontWeight: 600, color: "var(--success)", display: "flex", alignItems: "center", gap: 3 }}>
+            <Ico name="check-circle-2" size={13} sw={2.5} />인증됨
+          </span>
+        </div>
+      </div>
+
+      <div className="input-group">
+        <div className="input-label">이름</div>
+        <input className="input-field" placeholder="홍길동" value={name} autoFocus onChange={e => setName(e.target.value)} />
+      </div>
+
+      <button className="btn-primary" disabled={!name.trim()} onClick={onNext}>가입 신청</button>
+    </div>
+  );
+}
+
+function WaitingScreen({ onApprove }) {
+  return (
+    <div className="waiting-wrap">
+      <div className="waiting-icon"><Ico name="clock" size={32} sw={1.5} /></div>
+      <div className="login-title" style={{ marginBottom: 8 }}>승인 대기 중</div>
+      <div className="login-sub" style={{ marginBottom: 28 }}>
+        관리자가 신청을 검토 중이에요.<br/>승인 완료 시 알림을 보내드릴게요.
+      </div>
+      <div className="hint-box">승인까지 최대 몇 시간이 걸릴 수 있어요.</div>
+      <button className="btn-secondary" onClick={onApprove}>(목업) 승인됨 → 행사 목록</button>
+    </div>
+  );
+}
+
+
+/* ══ Event Home ══ */
+function EventHome({ event, goScheduleDetail, goNotices, goAttendance }) {
+  const todayScheds   = SCHEDULES.filter(s => s.date === "2026-07-14");
+  const statusLabel   = { done: "완료", active: "진행 중", upcoming: "예정" };
+  const recentNotices = NOTICES.slice(0, 3);
+  return (
+    <>
+      <div className="ev-hero">
+        <div className="ev-hero-badge"><span className="live-dot" />진행 중</div>
+        <div className="ev-hero-title">{event.name}</div>
+        <div className="ev-hero-date">{event.dateRange} · {event.location}</div>
+      </div>
+
+
+      <div className="section-wrap">
+        <div className="section-label">행사 정보</div>
+        <div className="info-card">
+          <div className="info-row"><span className="info-key">담당 팀</span><span className="info-val" style={{ fontWeight: 600 }}>{event.teamNo}조</span></div>
+          <div className="info-row"><span className="info-key">팀 참가자</span><span className="info-val">{event.participantCount}명</span></div>
+          <div className="info-row" onClick={goAttendance} style={{ cursor: "pointer" }}>
+            <span className="info-key">집결지 권한</span>
+            <span className="info-val" style={{ color: "var(--accent)", fontWeight: 500, display: "flex", alignItems: "center", gap: 4 }}>
+              {event.gatherPoint}
+              <Ico name="chevron-right" size={14} sw={2} />
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="section-wrap">
+        <div className="section-label">오늘 일정</div>
+        {todayScheds.map(s => (
+          <div key={s.id} className={`sch-mini ${s.status === "active" ? "current" : ""}`} onClick={() => goScheduleDetail(s)}>
+            <div className="sch-mini-time">{s.time}</div>
+            <div>
+              <div className="sch-mini-name">{s.title}</div>
+              <div className="sch-mini-sub">{statusLabel[s.status]} · {s.location}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+
+      <div className="section-wrap">
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+          <div className="section-label" style={{ margin: 0 }}>공지</div>
+          <button onClick={goNotices} style={{ border: "none", background: "transparent", fontSize: 12, color: "var(--accent)", cursor: "pointer", fontFamily: "var(--font)", padding: 0 }}>전체보기 ›</button>
+        </div>
+        <div style={{ background: "var(--bg-card)", border: "1px solid var(--line)", borderRadius: "var(--r-lg)", overflow: "hidden" }}>
+          {recentNotices.map((n, i) => (
+            <div key={n.id} onClick={goNotices} style={{ display: "flex", alignItems: "center", gap: 8, padding: "11px 14px", borderBottom: i < recentNotices.length - 1 ? "1px solid var(--line)" : "none", cursor: "pointer" }}>
+              {n.type === "긴급" && <span style={{ flexShrink: 0, padding: "1px 6px", background: "var(--danger-soft)", color: "var(--danger)", borderRadius: "var(--r-pill)", fontSize: 10, fontWeight: 700 }}>긴급</span>}
+              <div style={{ flex: 1, fontSize: 14, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.title}</div>
+              <div style={{ fontSize: 11, color: "var(--fg-3)", flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{n.postedAt.slice(11)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ height: 16 }} />
+    </>
+  );
+}
+
+/* ══ Team View ══ */
+function TeamView({ event, onSelect }) {
+  return (
+    <>
+      <div className="team-meta-bar">
+        <span className="team-chip"><Ico name="users" size={14} sw={2} />{event.teamNo}조</span>
+        <span style={{ fontSize: 13, color: "var(--fg-3)" }}>총 {event.participantCount}명</span>
+      </div>
+      {PARTICIPANTS.map(p => (
+        <div key={p.id} className="p-row" onClick={() => onSelect(p)}>
+          <div className="avatar">{p.name[0]}</div>
+          <div style={{ flex: 1 }}>
+            <div className="p-name">{p.name}</div>
+            <div className="p-sub">{p.school}</div>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            {p.hasAllergy && <span className="tag-pill tag-allergy">알레르기</span>}
+            {p.hasMedical && <span className="tag-pill tag-medical">의료</span>}
+            <Ico name="chevron-right" size={16} sw={2} />
+          </div>
+        </div>
+      ))}
+      <div style={{ height: 16 }} />
+    </>
+  );
+}
+
+/* ══ Participant Detail ══ */
+function ParticipantDetail({ p }) {
+  const [note, setNote] = useState(p.note);
+  const [saved, setSaved] = useState(false);
+  return (
+    <>
+      <div className="p-hero">
+        <div className="avatar-lg">{p.name[0]}</div>
+        <div className="p-hero-name">{p.name}</div>
+        <div className="p-hero-sub">{p.school}</div>
+      </div>
+      <div className="detail-section">
+        <div className="detail-label">기본 정보</div>
+        <div className="detail-card">
+          <div className="detail-row"><span className="detail-key">학교/학년</span><span className="detail-val">{p.school}</span></div>
+          <div className="detail-row">
+            <span className="detail-key">알레르기</span>
+            <span className={`detail-val ${p.hasAllergy ? "warn" : ""}`}>{p.hasAllergy ? p.allergyNote : "없음"}</span>
+          </div>
+          <div className="detail-row">
+            <span className="detail-key">의료 사항</span>
+            <span className={`detail-val ${p.hasMedical ? "danger" : ""}`}>{p.hasMedical ? p.medicalNote : "없음"}</span>
+          </div>
+        </div>
+      </div>
+      <div className="detail-section">
+        <div className="detail-label">사진 태그</div>
+        <div className="detail-card">
+          <div className="detail-row"><span className="detail-key">태그된 사진</span><span className="detail-val">{p.tagCount}장</span></div>
+        </div>
+      </div>
+      <div className="detail-section" style={{ paddingBottom: 24 }}>
+        <div className="detail-label">멘토 비고</div>
+        <textarea className="note-field" placeholder="이 참가자에 대한 메모를 자유롭게 작성하세요" value={note} onChange={e => setNote(e.target.value)} />
+        <button className="save-btn" onClick={() => { setSaved(true); setTimeout(() => setSaved(false), 1500); }}>
+          {saved ? "저장됨 ✓" : "저장"}
+        </button>
+      </div>
+    </>
+  );
+}
+
+/* ══ Schedule List ══ */
+function ScheduleList({ onSelect }) {
+  const chipClass = { done: "chip-done", active: "chip-active", upcoming: "chip-upcoming" };
+  const chipLabel = { done: "완료", active: "진행 중", upcoming: "예정" };
+  const grouped = SCHEDULES.reduce((acc, s) => { (acc[s.date] = acc[s.date] || []).push(s); return acc; }, {});
+  const dateLabel = { "2026-07-14": "7월 14일 (목) · 1일차", "2026-07-15": "7월 15일 (금) · 2일차" };
+  return (
+    <>
+      <div style={{ height: 8 }} />
+      {Object.entries(grouped).map(([date, list]) => (
+        <div key={date}>
+          <div className="date-label">{dateLabel[date]}</div>
+          {list.map(s => (
+            <div key={s.id} className="sch-card" onClick={() => onSelect(s)}>
+              <div className="sch-card-top">
+                <span className="sch-time">{s.time}</span>
+                <span className={`sch-chip ${chipClass[s.status]}`}>{chipLabel[s.status]}</span>
+              </div>
+              <div className="sch-card-title">{s.title}</div>
+              <div className="sch-card-meta">
+                <span className="sch-meta-item"><Ico name="map-pin" size={12} sw={2} />{s.location}</span>
+                {s.photoCount > 0 && <span className="sch-meta-item"><Ico name="image" size={12} sw={2} />사진 {s.photoCount}장</span>}
+                {s.status !== "upcoming" && (
+                  <span className={`sch-meta-item ${s.untagged.length > 0 ? "warn" : ""}`}>
+                    <Ico name="tag" size={12} sw={2} />미태그 {s.untagged.length}명
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+      <div style={{ height: 8 }} />
+    </>
+  );
+}
+
+/* ══ Schedule Detail ══ */
+function ScheduleDetail({ s, photos, onPhotoClick, onAddPhoto }) {
+  const [ended, setEnded]           = useState(s.status === "done");
+  const [photoSheet, setPhotoSheet] = useState(false);
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const [frReports, setFrReports]   = useState(() => FIELD_REPORTS_INIT.filter(r => r.scheduleId === s.id));
+  const [frForm, setFrForm]         = useState(false);
+  const [frContent, setFrContent]   = useState("");
+  const chipClass = { done: "chip-done", active: "chip-active", upcoming: "chip-upcoming" };
+  const chipLabel = { done: "완료", active: "진행 중", upcoming: "예정" };
+
+  const taggedIds  = new Set(photos.flatMap(p => p.tags));
+  const untaggedPs = PARTICIPANTS.filter(p => !taggedIds.has(p.id));
+
+  const handlePhotoSource = (source) => {
+    setPhotoSheet(false);
+    onAddPhoto(source);
+  };
+
+  return (
+    <>
+      {/* 사진 소스 선택 액션시트 */}
+      {photoSheet && (
+        <div className="modal-backdrop" onClick={() => setPhotoSheet(false)}>
+          <div className="modal-sheet" onClick={e => e.stopPropagation()} style={{ maxHeight: "auto" }}>
+            <div className="modal-handle" />
+            <div style={{ padding: "14px 14px 6px", textAlign: "center", fontSize: 13, color: "var(--fg-3)", letterSpacing: "var(--ls-caption)" }}>
+              사진 추가
+            </div>
+            <div style={{ padding: "4px 14px 10px", display: "flex", flexDirection: "column", gap: 8 }}>
+              <button onClick={() => handlePhotoSource("camera")} style={{ width: "100%", padding: "15px", background: "var(--fill-1)", border: "1px solid var(--line)", borderRadius: "var(--r-lg)", fontSize: 16, fontWeight: 500, fontFamily: "var(--font)", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, color: "var(--accent)" }}>
+                <Ico name="camera" size={20} sw={1.8} />카메라 촬영
+              </button>
+              <button onClick={() => handlePhotoSource("library")} style={{ width: "100%", padding: "15px", background: "var(--fill-1)", border: "1px solid var(--line)", borderRadius: "var(--r-lg)", fontSize: 16, fontWeight: 500, fontFamily: "var(--font)", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, color: "var(--accent)" }}>
+                <Ico name="image" size={20} sw={1.8} />사진 앱에서 선택
+              </button>
+              <button onClick={() => setPhotoSheet(false)} style={{ width: "100%", padding: "15px", background: "var(--fill-2)", border: "none", borderRadius: "var(--r-lg)", fontSize: 16, fontWeight: 600, fontFamily: "var(--font)", cursor: "pointer", color: "var(--fg-2)", marginTop: 4 }}>
+                취소
+              </button>
+            </div>
+            <div style={{ height: 10 }} />
+          </div>
+        </div>
+      )}
+
+      <div className="sch-hero">
+        <div className="sch-hero-time">{s.date} · {s.time}</div>
+        <div className="sch-hero-title">{s.title}</div>
+        <div className="sch-chip-row">
+          <span className={`sch-chip ${chipClass[s.status]}`}>{chipLabel[s.status]}</span>
+          <span className="sch-chip-outline"><Ico name="map-pin" size={12} sw={2} />{s.location}</span>
+        </div>
+      </div>
+
+      <div className="detail-section">
+        <div className="detail-label">사진 ({photos.length}장)</div>
+        <div className="photo-grid">
+          {photos.map(ph => (
+            <div key={ph.id} className="photo-thumb-wrap" onClick={() => onPhotoClick(ph)}>
+              <div className="photo-thumb" style={{ background: ph.color }}>
+                <Ico name="image" size={22} sw={1.5} />
+              </div>
+              <div className="photo-tag-badge">
+                <Ico name="tag" size={9} sw={2} />{ph.tags.length}
+              </div>
+            </div>
+          ))}
+          <div className="photo-add" onClick={() => setPhotoSheet(true)}><Ico name="plus" size={22} sw={2} /></div>
+        </div>
+      </div>
+
+      {untaggedPs.length > 0 && (
+        <div className="detail-section">
+          <div className="detail-label" style={{ color: "var(--warning)" }}>
+            미태그 ({untaggedPs.length}명)
+          </div>
+          <div className="detail-card">
+            {untaggedPs.map(p => (
+              <div key={p.id} className="untag-row">
+                <div>
+                  <div className="untag-name">{p.name}</div>
+                  <div className="untag-sub">{p.school}</div>
+                </div>
+                <span style={{ fontSize: 11, color: "var(--warning)", fontWeight: 600 }}>
+                  미태그
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {untaggedPs.length === 0 && photos.length > 0 && (
+        <div style={{ margin: "8px 14px 0", padding: "11px 14px", background: "var(--success-soft)", border: "1px solid rgba(0,132,79,0.2)", borderRadius: "var(--r-lg)", fontSize: 13, color: "var(--success)", fontWeight: 500, display: "flex", alignItems: "center", gap: 6 }}>
+          <Ico name="check-circle-2" size={15} sw={2.5} />모든 팀원이 사진에 태그됐어요
+        </div>
+      )}
+
+      {confirmEnd && (
+        <div className="modal-backdrop" onClick={() => setConfirmEnd(false)}>
+          <div className="modal-sheet" onClick={e => e.stopPropagation()}>
+            <div className="modal-handle" />
+            <div style={{ padding: "20px 18px 8px", textAlign: "center" }}>
+              <div style={{ fontSize: 17, fontWeight: 600, marginBottom: 8, letterSpacing: "var(--ls-title)" }}>스케줄을 종료할까요?</div>
+              <div style={{ fontSize: 14, color: "var(--fg-3)", lineHeight: 1.6 }}>종료 후 다시 진행 중으로 변경할 수 없어요.</div>
+            </div>
+            <div style={{ padding: "14px 14px 28px", display: "flex", flexDirection: "column", gap: 8 }}>
+              <button onClick={() => { setEnded(true); setConfirmEnd(false); }}
+                style={{ width: "100%", padding: "15px", background: "var(--danger)", color: "#fff", border: "none", borderRadius: "var(--r-lg)", fontSize: 16, fontWeight: 600, fontFamily: "var(--font)", cursor: "pointer", letterSpacing: "var(--ls-body)" }}>
+                종료
+              </button>
+              <button onClick={() => setConfirmEnd(false)}
+                style={{ width: "100%", padding: "15px", background: "var(--fill-2)", border: "none", borderRadius: "var(--r-lg)", fontSize: 16, fontWeight: 600, fontFamily: "var(--font)", cursor: "pointer", color: "var(--fg-2)" }}>
+                취소
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {s.status === "active" && !ended && (
+        <button className="end-btn" onClick={() => setConfirmEnd(true)}>스케줄 종료</button>
+      )}
+      {s.status === "active" && ended && (
+        <div className="ended-banner">스케줄이 종료됐습니다 ✓</div>
+      )}
+
+      {/* 현장 보고 섹션 */}
+      <div className="detail-section" style={{ paddingBottom: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+          <div className="detail-label" style={{ margin: 0 }}>현장 보고 ({frReports.length})</div>
+          <button
+            onClick={() => setFrForm(true)}
+            style={{ display: "flex", alignItems: "center", gap: 4, padding: "6px 12px", background: "var(--accent)", color: "#fff", border: "none", borderRadius: "var(--r)", fontSize: 12, fontWeight: 600, fontFamily: "var(--font)", cursor: "pointer" }}>
+            <Ico name="plus" size={12} sw={2.5} /> 보고 작성
+          </button>
+        </div>
+        {frReports.length === 0 ? (
+          <div style={{ padding: "14px", background: "var(--fill-1)", borderRadius: "var(--r-lg)", fontSize: 13, color: "var(--fg-3)" }}>
+            이 스케줄에 대한 현장 보고가 없어요
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {frReports.map(r => (
+              <div key={r.id} style={{ background: "var(--bg-card)", border: `1px solid ${r.confirmed ? "rgba(0,132,79,0.25)" : "var(--line)"}`, borderRadius: "var(--r-lg)", padding: "12px 14px" }}>
+                <div style={{ fontSize: 13, lineHeight: 1.65, color: "var(--fg)", marginBottom: 8 }}>{r.content}</div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <div style={{ fontSize: 11, color: "var(--fg-3)" }}>{r.author} · {r.time}</div>
+                  {r.confirmed && (
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 8px", background: "var(--success-soft)", color: "var(--success)", borderRadius: "var(--r-pill)", fontSize: 11, fontWeight: 600 }}>
+                      <Ico name="check" size={10} sw={3} /> 관리자 확인
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {frForm && (
+        <div className="modal-backdrop" onClick={() => setFrForm(false)}>
+          <div className="modal-sheet" onClick={e => e.stopPropagation()}>
+            <div className="modal-handle" />
+            <div className="modal-hd">
+              <span className="modal-title">현장 보고 작성</span>
+              <button className="modal-close" onClick={() => setFrForm(false)}><Ico name="x" size={15} sw={2.5} /></button>
+            </div>
+            <div className="modal-body" style={{ padding: "16px 14px" }}>
+              <div className="input-label">스케줄</div>
+              <div style={{ padding: "10px 14px", background: "var(--fill-1)", borderRadius: "var(--r)", fontSize: 14, fontWeight: 500, marginBottom: 16, color: "var(--fg-2)" }}>
+                {s.title}
+              </div>
+              <div className="input-label">내용</div>
+              <textarea
+                value={frContent}
+                onChange={e => setFrContent(e.target.value)}
+                placeholder="현장에서 발생한 상황을 기록해 주세요"
+                rows={5}
+                style={{ width: "100%", padding: "12px 14px", border: "1.5px solid var(--line-2)", borderRadius: "var(--r)", fontSize: 15, fontFamily: "var(--font)", color: "var(--fg)", background: "var(--bg-card)", outline: "none", resize: "none", lineHeight: 1.6, boxSizing: "border-box" }}
+              />
+            </div>
+            <div className="modal-ft">
+              <button className="btn-primary"
+                disabled={!frContent.trim()}
+                onClick={() => {
+                  const now = new Date();
+                  const t = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+                  setFrReports(prev => [{ id: Date.now(), scheduleId: s.id, scheduleName: s.title, content: frContent.trim(), author: "김멘토", time: t, confirmed: false }, ...prev]);
+                  setFrContent("");
+                  setFrForm(false);
+                }}>
+                보고 제출
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div style={{ height: 24 }} />
+    </>
+  );
+}
+
+/* ══ Photo Detail ══ */
+function PhotoDetail({ photos, currentId, onIndexChange, onTag, onUntag }) {
+  const [startX, setStartX] = useState(null);
+  const [saved, setSaved]   = useState(false);
+  const handleSave = () => { setSaved(true); setTimeout(() => setSaved(false), 1600); };
+  const photoIndex = photos.findIndex(p => p.id === currentId);
+  const photo      = photos[photoIndex] || photos[0];
+  if (!photo) return null;
+
+  const tagged   = PARTICIPANTS.filter(p => photo.tags.includes(p.id));
+  const untagged = PARTICIPANTS.filter(p => !photo.tags.includes(p.id));
+
+  const goTo = idx => { if (idx >= 0 && idx < photos.length) onIndexChange(photos[idx].id); };
+  const onTouchStart = e => setStartX(e.touches[0].clientX);
+  const onTouchEnd   = e => {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (dx < -50) goTo(photoIndex + 1);
+    if (dx >  50) goTo(photoIndex - 1);
+    setStartX(null);
+  };
+
+  return (
+    <>
+      {/* 사진 영역 (스와이프 가능) */}
+      <div
+        className="photo-full"
+        style={{ background: photo.color, position: "relative", userSelect: "none" }}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
+        <Ico name="image" size={52} sw={1.2} />
+
+        {/* 좌우 화살표 (마우스/데스크탑용) */}
+        {photoIndex > 0 && (
+          <button onClick={() => goTo(photoIndex - 1)} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", width: 32, height: 32, borderRadius: "50%", background: "rgba(0,0,0,0.35)", border: "none", cursor: "pointer", display: "grid", placeItems: "center", color: "#fff" }}>
+            <Ico name="chevron-left" size={16} sw={2.5} />
+          </button>
+        )}
+        {photoIndex < photos.length - 1 && (
+          <button onClick={() => goTo(photoIndex + 1)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", width: 32, height: 32, borderRadius: "50%", background: "rgba(0,0,0,0.35)", border: "none", cursor: "pointer", display: "grid", placeItems: "center", color: "#fff" }}>
+            <Ico name="chevron-right" size={16} sw={2.5} />
+          </button>
+        )}
+
+        {/* 카운터 */}
+        {photos.length > 1 && (
+          <div style={{ position: "absolute", top: 10, right: 12, background: "rgba(0,0,0,0.45)", color: "#fff", borderRadius: "var(--r-pill)", fontSize: 12, fontWeight: 600, padding: "3px 8px", fontVariantNumeric: "tabular-nums" }}>
+            {photoIndex + 1} / {photos.length}
+          </div>
+        )}
+
+        {/* 점 인디케이터 */}
+        {photos.length > 1 && (
+          <div style={{ position: "absolute", bottom: 10, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 5 }}>
+            {photos.map((_, i) => (
+              <div key={i} onClick={() => goTo(i)} style={{ width: i === photoIndex ? 18 : 6, height: 6, borderRadius: 3, background: i === photoIndex ? "#fff" : "rgba(255,255,255,0.5)", transition: "width 200ms", cursor: "pointer" }} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* 태그된 팀원 */}
+      <div className="tagged-section">
+        <div className="detail-label">태그된 팀원 ({tagged.length}명)</div>
+        {tagged.length === 0 ? (
+          <div style={{ padding: "12px 0", fontSize: 13, color: "var(--fg-3)" }}>
+            아직 태그된 팀원이 없어요. 아래에서 추가하세요.
+          </div>
+        ) : (
+          <div className="tagged-chips-wrap">
+            {tagged.map(p => (
+              <div key={p.id} className="tagged-chip">
+                {p.name}
+                <button className="tagged-chip-remove" onClick={() => onUntag(photo.id, p.id)}>
+                  <Ico name="x" size={11} sw={3} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* 팀원 추가 */}
+      {untagged.length > 0 ? (
+        <div className="tagged-section" style={{ marginTop: 16 }}>
+          <div className="detail-label">팀원 추가</div>
+          <div style={{ borderRadius: "var(--r-lg)", overflow: "hidden" }}>
+            {untagged.map(p => (
+              <div key={p.id} className="add-member-row" onClick={() => onTag(photo.id, p.id)}>
+                <div className="add-circle"><Ico name="plus" size={14} sw={2.5} /></div>
+                <div style={{ fontSize: 15, fontWeight: 500 }}>{p.name}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div style={{ margin: "16px 16px 0", padding: "13px 14px", background: "var(--success-soft)", border: "1px solid rgba(0,132,79,0.2)", borderRadius: "var(--r-lg)", fontSize: 13, color: "var(--success)", fontWeight: 500, display: "flex", alignItems: "center", gap: 6 }}>
+          <Ico name="check-circle-2" size={15} sw={2.5} />이 사진에 모든 팀원이 태그됐어요
+        </div>
+      )}
+
+      {/* 저장 버튼 */}
+      <div style={{ padding: "16px 14px 0" }}>
+        <button onClick={handleSave} style={{ width: "100%", padding: "14px", background: saved ? "var(--success)" : "var(--accent)", color: "#fff", border: "none", borderRadius: "var(--r-lg)", fontSize: 16, fontWeight: 600, fontFamily: "var(--font)", cursor: "pointer", transition: "background 200ms" }}>
+          {saved ? "저장됨 ✓" : "태그 저장"}
+        </button>
+      </div>
+
+      <div style={{ height: 32 }} />
+    </>
+  );
+}
+
+/* ══ Attendance ══ */
+function Attendance({ event }) {
+  const [list, setList] = useState(ATT_LIST_INIT);
+  const checked = list.filter(p => p.checked).length;
+  const toggle = id => setList(l =>
+    l.map(p => p.id === id ? { ...p, checked: !p.checked, time: !p.checked ? `08:0${id}` : null } : p)
+  );
+  return (
+    <>
+      <div className="att-banner">
+        <div className="att-banner-icon"><Ico name="bus" size={18} sw={2} /></div>
+        <div>
+          <div className="att-banner-title">선탑 단계 · 진행 중</div>
+          <div className="att-banner-sub">{event.gatherPoint}</div>
+        </div>
+      </div>
+      <div className="att-stats">
+        <div className="att-stat"><div className="att-num" style={{ color: "var(--success)" }}>{checked}</div><div className="att-lbl">탑승</div></div>
+        <div className="att-stat"><div className="att-num" style={{ color: "var(--warning)" }}>{list.length - checked}</div><div className="att-lbl">미탑승</div></div>
+        <div className="att-stat"><div className="att-num">{list.length}</div><div className="att-lbl">전체</div></div>
+      </div>
+      {list.map(p => (
+        <div key={p.id} className={`att-row ${p.checked ? "on" : ""}`} onClick={() => toggle(p.id)}>
+          <div className={`check-circle ${p.checked ? "on" : ""}`}><Ico name="check" size={13} sw={3} /></div>
+          <div style={{ flex: 1 }}>
+            <div className="att-name">{p.name}</div>
+            <div className="att-sub">{p.school}</div>
+          </div>
+          {p.checked && <div className="att-time">{p.time} 탑승</div>}
+        </div>
+      ))}
+      <div style={{ height: 24 }} />
+    </>
+  );
+}
+
+/* ══ Notices ══ */
+function NoticesView({ event, readIds, onRead }) {
+  const [expanded, setExpanded] = useState(null);
+  return (
+    <>
+      <div className="page-hd">
+        <div className="page-hd-row">
+          <div>
+            <div className="page-title">공지</div>
+            <div className="page-sub">{event.name}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "0 14px" }}>
+        {NOTICES.map(n => {
+          const isOpen   = expanded === n.id;
+          const isRead   = readIds.has(n.id);
+          const isUrgent = n.type === "긴급";
+          return (
+            <div key={n.id} style={{ background: "var(--bg-card)", border: `1px solid ${isUrgent && !isRead ? "rgba(191,32,32,0.25)" : "var(--line)"}`, borderRadius: "var(--r-lg)", padding: "14px", opacity: isRead ? 0.55 : 1, transition: "opacity 200ms" }}>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+                {/* 확인 체크 버튼 */}
+                <button
+                  onClick={() => onRead(n.id)}
+                  style={{ flexShrink: 0, marginTop: 1, width: 22, height: 22, borderRadius: "50%", border: `2px solid ${isRead ? "var(--success)" : "var(--line-2)"}`, background: isRead ? "var(--success)" : "transparent", cursor: "pointer", display: "grid", placeItems: "center", transition: "all 150ms" }}
+                >
+                  {isRead && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>}
+                </button>
+
+                <div style={{ flex: 1, cursor: "pointer" }} onClick={() => setExpanded(isOpen ? null : n.id)}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 3 }}>
+                    {isUrgent && <span style={{ padding: "1px 6px", background: "var(--danger-soft)", color: "var(--danger)", borderRadius: "var(--r-pill)", fontSize: 10, fontWeight: 700 }}>긴급</span>}
+                    <div style={{ fontSize: 15, fontWeight: isRead ? 400 : 600, letterSpacing: "var(--ls-title)", lineHeight: 1.3 }}>{n.title}</div>
+                  </div>
+                  <div style={{ fontSize: 12, color: "var(--fg-3)", display: "flex", gap: 8 }}>
+                    <span>{n.author}</span><span>{n.postedAt}</span>
+                  </div>
+                  {isOpen && (
+                    <div style={{ fontSize: 14, color: "var(--fg-2)", lineHeight: 1.6, borderTop: "1px solid var(--line)", paddingTop: 10, marginTop: 10 }}>
+                      {n.body}
+                    </div>
+                  )}
+                </div>
+
+                <button onClick={() => setExpanded(isOpen ? null : n.id)}
+                  style={{ border: "none", background: "transparent", cursor: "pointer", color: "var(--fg-3)", padding: 0, flexShrink: 0, marginTop: 2 }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    {isOpen ? <polyline points="18 15 12 9 6 15"/> : <polyline points="6 9 12 15 18 9"/>}
+                  </svg>
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ height: 24 }} />
+    </>
+  );
+}
+
+/* ══ Field Report View ══ */
+function FieldReportView({ event }) {
+  const [reports, setReports] = useState(FIELD_REPORTS_INIT);
+  const [showForm, setShowForm] = useState(false);
+  const [selScheduleId, setSelScheduleId] = useState('');
+  const [content, setContent] = useState('');
+
+  const canSubmit = selScheduleId !== '' && content.trim().length > 0;
+
+  const handleSubmit = () => {
+    if (!canSubmit) return;
+    const sched = SCHEDULES.find(s => s.id === Number(selScheduleId));
+    const now = new Date();
+    const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    setReports(prev => [
+      { id: Date.now(), scheduleId: Number(selScheduleId), scheduleName: sched?.title || '', content: content.trim(), author: '김멘토', time: timeStr, confirmed: false },
+      ...prev,
+    ]);
+    setSelScheduleId('');
+    setContent('');
+    setShowForm(false);
+  };
+
+  return (
+    <>
+      <div className="page-hd">
+        <div className="page-hd-row">
+          <div>
+            <div className="page-title">현장 보고</div>
+            <div className="page-sub">{event.name}</div>
+          </div>
+          <button
+            onClick={() => setShowForm(true)}
+            style={{ display:'flex', alignItems:'center', gap:5, padding:'8px 14px', background:'var(--accent)', color:'#fff', border:'none', borderRadius:'var(--r)', fontSize:14, fontWeight:600, fontFamily:'var(--font)', cursor:'pointer', flexShrink:0 }}>
+            <Ico name="plus" size={14} sw={2.5} /> 보고 작성
+          </button>
+        </div>
+      </div>
+
+      {reports.length === 0 ? (
+        <div style={{ padding:'40px 24px', textAlign:'center', color:'var(--fg-3)', fontSize:14 }}>
+          아직 작성된 현장 보고가 없어요
+        </div>
+      ) : (
+        <div style={{ display:'flex', flexDirection:'column', gap:8, padding:'0 14px' }}>
+          {reports.map(r => (
+            <div key={r.id} style={{ background:'var(--bg-card)', border:`1px solid ${r.confirmed ? 'rgba(0,132,79,0.25)' : 'var(--line)'}`, borderRadius:'var(--r-lg)', padding:'14px' }}>
+              <div style={{ marginBottom:8 }}>
+                <span style={{ display:'inline-block', padding:'2px 9px', background:'var(--accent-soft)', color:'var(--accent)', borderRadius:'var(--r-pill)', fontSize:11, fontWeight:600 }}>
+                  {r.scheduleName}
+                </span>
+              </div>
+              <div style={{ fontSize:14, lineHeight:1.65, color:'var(--fg)', marginBottom:10 }}>{r.content}</div>
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+                <div style={{ fontSize:12, color:'var(--fg-3)', display:'flex', gap:8 }}>
+                  <span>{r.author}</span>
+                  <span>·</span>
+                  <span>{r.time}</span>
+                </div>
+                {r.confirmed && (
+                  <span style={{ display:'inline-flex', alignItems:'center', gap:3, padding:'2px 8px', background:'var(--success-soft)', color:'var(--success)', borderRadius:'var(--r-pill)', fontSize:11, fontWeight:600 }}>
+                    <Ico name="check" size={10} sw={3} /> 관리자 확인
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div style={{ height:24 }} />
+
+      {showForm && (
+        <div className="modal-backdrop" onClick={() => setShowForm(false)}>
+          <div className="modal-sheet" onClick={e => e.stopPropagation()}>
+            <div className="modal-handle" />
+            <div className="modal-hd">
+              <span className="modal-title">현장 보고 작성</span>
+              <button className="modal-close" onClick={() => setShowForm(false)}><Ico name="x" size={15} sw={2.5} /></button>
+            </div>
+            <div className="modal-body" style={{ padding:'16px 14px' }}>
+              <div className="input-label">관련 스케줄</div>
+              <select
+                value={selScheduleId}
+                onChange={e => setSelScheduleId(e.target.value)}
+                style={{ width:'100%', padding:'12px 14px', border:'1.5px solid var(--line-2)', borderRadius:'var(--r)', fontSize:15, fontFamily:'var(--font)', color:'var(--fg)', background:'var(--bg-card)', outline:'none', appearance:'none', WebkitAppearance:'none', marginBottom:16, cursor:'pointer' }}>
+                <option value="">스케줄 선택</option>
+                {SCHEDULES.map(s => (
+                  <option key={s.id} value={s.id}>{s.date.slice(5)} {s.time.split('–')[0].trim()} {s.title}</option>
+                ))}
+              </select>
+              <div className="input-label">내용</div>
+              <textarea
+                value={content}
+                onChange={e => setContent(e.target.value)}
+                placeholder="현장에서 발생한 상황을 기록해 주세요"
+                rows={5}
+                style={{ width:'100%', padding:'12px 14px', border:'1.5px solid var(--line-2)', borderRadius:'var(--r)', fontSize:15, fontFamily:'var(--font)', color:'var(--fg)', background:'var(--bg-card)', outline:'none', resize:'none', lineHeight:1.6, letterSpacing:'var(--ls-body)', boxSizing:'border-box' }}
+              />
+            </div>
+            <div className="modal-ft">
+              <button className="btn-primary" disabled={!canSubmit} onClick={handleSubmit}>보고 제출</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ══ Tag Modal ══ */
+function TagModal({ onClose }) {
+  const [sel, setSel] = useState([1, 4]);
+  const toggle = id => setSel(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-sheet" onClick={e => e.stopPropagation()}>
+        <div className="modal-handle" />
+        <div className="modal-hd">
+          <span className="modal-title">사진 태그</span>
+          <button className="modal-close" onClick={onClose}><Ico name="x" size={15} sw={2.5} /></button>
+        </div>
+        <div className="modal-body">
+          {PARTICIPANTS.map(p => (
+            <div key={p.id} className="tag-row" onClick={() => toggle(p.id)}>
+              <div className={`check-sq ${sel.includes(p.id) ? "on" : ""}`}><Ico name="check" size={12} sw={3} /></div>
+              <div className="avatar" style={{ width: 32, height: 32, fontSize: 13 }}>{p.name[0]}</div>
+              <div>
+                <div style={{ fontSize: 15, fontWeight: 500 }}>{p.name}</div>
+                <div style={{ fontSize: 12, color: "var(--fg-3)" }}>{p.school}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="modal-ft">
+          <button className="btn-primary" onClick={onClose}>{sel.length}명 태그 완료</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══ App ══ */
+function App() {
+  const [loginStep, setLoginStep]   = useState("phone");
+  const [loginPhone, setLoginPhone] = useState("");
+  const [loggedIn, setLoggedIn]     = useState(false);
+  const [activeTab, setActiveTab]   = useState("home");
+  const [screen, setScreen]         = useState("eventHome");
+  const [selParticipant, setSelP]   = useState(null);
+  const [selSchedule, setSelS]      = useState(null);
+  const [selPhoto, setSelPhoto]     = useState(null);
+  const [stack, setStack]           = useState([]);
+  const [readIds, setReadIds]       = useState(new Set());
+  const [photos, setPhotos]         = useState(() => {
+    const copy = {};
+    Object.keys(PHOTOS_INIT).forEach(k => {
+      copy[k] = PHOTOS_INIT[k].map(p => ({ ...p, tags: [...p.tags] }));
+    });
+    return copy;
+  });
+
+  const event = EVENTS[0];
+
+  // 발표자료 외부 네비게이션 API
+  useEffect(() => {
+    function onMsg(e) {
+      if (!e.data || e.data.type !== '__mentor_nav') return;
+      const d = e.data;
+      if (d.loggedIn !== undefined) setLoggedIn(d.loggedIn);
+      if (d.loginStep !== undefined) setLoginStep(d.loginStep);
+      if (d.activeTab !== undefined) {
+        setActiveTab(d.activeTab);
+        const map = { home: "eventHome", team: "teamView", schedule: "scheduleList", attendance: "attendance", notices: "notices", fieldReport: "fieldReport" };
+        setScreen(map[d.activeTab] || "eventHome");
+        setStack([]);
+      } else if (d.screen !== undefined) {
+        setScreen(d.screen);
+      }
+    }
+    window.addEventListener('message', onMsg);
+    if (window.parent) window.parent.postMessage({type:'__mentor_ready'}, '*');
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  // 화면/탭 전환 시 콘텐츠 영역 스크롤 최상단으로
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const el = document.querySelector('.content');
+      if (el) el.scrollTop = 0;
+      window.scrollTo(0, 0);
+    }, 30);
+    return () => clearTimeout(t);
+  }, [screen, activeTab, loggedIn, loginStep]);
+
+  const push = (s, extra = {}) => {
+    setStack(st => [...st, { screen, selParticipant, selSchedule, selPhoto, activeTab }]);
+    if (extra.p)     setSelP(extra.p);
+    if (extra.s)     setSelS(extra.s);
+    if (extra.photo) setSelPhoto(extra.photo);
+    setScreen(s);
+  };
+  const pop = () => {
+    if (!stack.length) return;
+    const prev = stack[stack.length - 1];
+    setStack(st => st.slice(0, -1));
+    setScreen(prev.screen);
+    setSelP(prev.selParticipant);
+    setSelS(prev.selSchedule);
+    setSelPhoto(prev.selPhoto);
+  };
+  const handleTab = tab => {
+    setStack([]);
+    setActiveTab(tab);
+    const map = { home: "eventHome", team: "teamView", schedule: "scheduleList", attendance: "attendance", notices: "notices", fieldReport: "fieldReport" };
+    setScreen(map[tab] || "eventHome");
+  };
+
+  /* 태그 추가 */
+  const handleTag = (photoId, participantId) => {
+    setPhotos(prev => {
+      const sid = String(selSchedule.id);
+      return { ...prev, [sid]: prev[sid].map(p => p.id === photoId ? { ...p, tags: [...p.tags, participantId] } : p) };
+    });
+  };
+  /* 태그 제거 */
+  const handleUntag = (photoId, participantId) => {
+    setPhotos(prev => {
+      const sid = String(selSchedule.id);
+      return { ...prev, [sid]: prev[sid].map(p => p.id === photoId ? { ...p, tags: p.tags.filter(id => id !== participantId) } : p) };
+    });
+  };
+  /* 사진 추가 */
+  const PHOTO_COLORS = ['#4A90E2','#7ED321','#F5A623','#BD10E0','#50E3C2','#9013FE','#E74C3C','#1ABC9C'];
+  const handleAddPhoto = () => {
+    if (!selSchedule) return;
+    const sid = String(selSchedule.id);
+    const newPhoto = { id: `p${sid}-${Date.now()}`, color: PHOTO_COLORS[Math.floor(Math.random() * PHOTO_COLORS.length)], tags: [] };
+    setPhotos(prev => ({ ...prev, [sid]: [...(prev[sid] || []), newPhoto] }));
+    push("photoDetail", { photo: newPhoto });
+  };
+
+  /* ── Login ── */
+  if (!loggedIn) {
+    return (
+      <div className="phone-wrap">
+        <StatusBar />
+        <div className="screen">
+          {loginStep === "phone"    && <PhoneScreen    onNew={phone => { setLoginPhone(phone); setLoginStep("otp"); }} onApproved={() => setLoggedIn(true)} />}
+          {loginStep === "otp"      && <OtpScreen      phone={loginPhone} onNext={() => setLoginStep("register")} onBack={() => setLoginStep("phone")} />}
+          {loginStep === "register" && <RegisterScreen phone={loginPhone} onNext={() => setLoginStep("waiting")} />}
+          {loginStep === "waiting"  && <WaitingScreen  onApprove={() => setLoggedIn(true)} />}
+        </div>
+      </div>
+    );
+  }
+
+  const isSubScreen = ["participantDetail", "scheduleDetail", "photoDetail"].includes(screen);
+  const showTabs = !isSubScreen;
+
+  const navTitles = {
+    eventHome:         event.name,
+    teamView:          `${event.teamNo}조 팀원`,
+    participantDetail: selParticipant?.name || "참가자",
+    scheduleList:      "행사 일정",
+    scheduleDetail:    selSchedule?.title || "스케줄 상세",
+    photoDetail:       "사진 상세",
+    attendance:        "출석체크",
+    notices:           "공지",
+    fieldReport:       "현장 보고",
+  };
+
+  /* 현재 스케줄 사진 목록 (항상 최신 상태) */
+  const curPhotos = selSchedule ? (photos[String(selSchedule.id)] || []) : [];
+  /* photoDetail에서 항상 최신 photo 객체를 참조 */
+  const curPhoto  = selPhoto ? curPhotos.find(p => p.id === selPhoto.id) || selPhoto : null;
+
+  return (
+    <div className="phone-wrap">
+      <StatusBar />
+      <div className="screen">
+        <TopNav
+          title={navTitles[screen] || ""}
+          onBack={isSubScreen ? pop : null}
+          right={!isSubScreen && (
+            <button onClick={() => { setStack([]); setActiveTab("notices"); setScreen("notices"); }}
+              style={{ position: "relative", width: 36, height: 36, display: "grid", placeItems: "center", border: "none", background: "transparent", cursor: "pointer", color: activeTab === "notices" ? "var(--accent)" : "var(--fg-2)", borderRadius: 8 }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              {NOTICES.some(n => !readIds.has(n.id)) && (
+                <span style={{ position: "absolute", top: 5, right: 5, width: 8, height: 8, borderRadius: "50%", background: "var(--danger)", border: "1.5px solid var(--bg-light)" }} />
+              )}
+            </button>
+          )}
+        />
+
+        <div className="content" style={{ paddingBottom: showTabs ? 84 : 0 }}>
+          {screen === "eventHome"         && <EventHome        event={event} goScheduleDetail={s => push("scheduleDetail", { s })} goNotices={() => { setStack([]); setActiveTab("notices"); setScreen("notices"); }} goAttendance={() => { setStack([]); setScreen("attendance"); }} />}
+          {screen === "teamView"          && <TeamView         event={event} onSelect={p => push("participantDetail", { p })} />}
+          {screen === "participantDetail" && selParticipant    && <ParticipantDetail p={selParticipant} />}
+          {screen === "scheduleList"      && <ScheduleList     onSelect={s => push("scheduleDetail", { s })} />}
+          {screen === "scheduleDetail"    && selSchedule       && (
+            <ScheduleDetail
+              s={selSchedule}
+              photos={curPhotos}
+              onPhotoClick={ph => push("photoDetail", { photo: ph })}
+              onAddPhoto={handleAddPhoto}
+            />
+          )}
+          {screen === "photoDetail"       && curPhoto          && (
+            <PhotoDetail
+              photos={curPhotos}
+              currentId={curPhoto.id}
+              onIndexChange={id => setSelPhoto(curPhotos.find(p => p.id === id) || null)}
+              onTag={handleTag}
+              onUntag={handleUntag}
+            />
+          )}
+          {screen === "attendance"        && <Attendance       event={event} />}
+          {screen === "notices"           && <NoticesView      event={event} readIds={readIds} onRead={id => setReadIds(prev => new Set([...prev, id]))} />}
+          {screen === "fieldReport"       && <FieldReportView  event={event} />}
+        </div>
+
+        {showTabs && <TabBar active={activeTab} onTab={handleTab} unreadNotices={NOTICES.filter(n => !readIds.has(n.id)).length} />}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
